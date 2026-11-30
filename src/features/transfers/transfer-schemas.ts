@@ -8,7 +8,7 @@ export function createTransferSchema(t: TranslationDictionary) {
         .string()
         .min(1, t.validation.descriptionRequired)
         .max(150, t.validation.descriptionMax),
-      amount: z.number().positive(t.validation.amountPositive),
+      amount: z.number({ error: t.validation.amountPositive }).positive(t.validation.amountPositive),
       date: z.string().min(1, t.validation.dateRequired),
       fromAccountId: z.string().uuid(t.validation.validAccount),
       toAccountId: z.string().uuid(t.validation.validAccount),

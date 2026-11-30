@@ -36,7 +36,10 @@ test("creates the first bank account and category without losing an expense draf
   fireEvent.click(screen.getByRole("button", { name: /Registrar gasto|Record expense/ }));
   const description = await screen.findByRole("textbox");
   fireEvent.change(description, { target: { value: "Compra semanal" } });
-  fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "45.25" } });
+  const amount = screen.getByRole<HTMLInputElement>("spinbutton");
+  expect(amount.value).toBe("");
+  expect(amount.placeholder).toMatch(/125[,.]50/);
+  fireEvent.change(amount, { target: { value: "45.25" } });
 
   fireEvent.click(screen.getByRole("button", { name: /Criar conta bancária|Add bank account/ }));
   fireEvent.change(screen.getByLabelText(/Nome do banco|Bank or account name/), { target: { value: "Banco" } });

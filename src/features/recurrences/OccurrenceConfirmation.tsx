@@ -26,7 +26,7 @@ export function OccurrenceConfirmation({ item, onConfirmed }: { item: Scheduled;
       <div className="flex flex-wrap items-end gap-2">
         <label className="grid gap-1 text-xs">
           {t.recurrences.actualAmount}
-          <input name="amount" type="number" inputMode="decimal" min="0.01" step="0.01" required defaultValue={item.amount ?? undefined}
+          <input name="amount" type="number" inputMode="decimal" placeholder={t.placeholders.amount} min="0.01" step="0.01" required defaultValue={item.amount ?? undefined}
             className="min-h-11 w-28 rounded-md border border-slate-300 px-2 text-sm" />
         </label>
         <button type="submit" disabled={confirmation.isPending}

@@ -77,11 +77,11 @@ export function PasswordRecoveryPage() {
           <>
             <label className="grid gap-1 text-sm">
               {pt ? "Código de 6 dígitos" : "Six-digit code"}
-              <input key={challengeId} className={field} name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required />
+              <input key={challengeId} className={field} name="code" inputMode="numeric" autoComplete="one-time-code" placeholder={t.placeholders.code} pattern="[0-9]{6}" maxLength={6} required />
             </label>
             <label className="grid gap-1 text-sm">
               {pt ? "Nova senha" : "New password"}
-              <input className={field} name="password" type="password" autoComplete="new-password" minLength={6} maxLength={100} required />
+              <input className={field} name="password" type="password" placeholder={t.validation.passwordMin} autoComplete="new-password" minLength={6} maxLength={100} required />
             </label>
             <label className="grid gap-1 text-sm">
               {t.auth.confirmPassword}
@@ -92,7 +92,7 @@ export function PasswordRecoveryPage() {
           <label className="grid gap-1 text-sm">
             {t.auth.email}
             <input className={field} value={email} onChange={(event) => setEmail(event.target.value)}
-              type="email" autoComplete="email" maxLength={150} required />
+              type="email" autoComplete="email" placeholder={t.placeholders.email} maxLength={150} required />
           </label>
         )}
         {error && <Alert variant="error">{error}</Alert>}

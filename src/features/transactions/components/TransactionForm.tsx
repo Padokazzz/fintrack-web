@@ -53,7 +53,7 @@ export function TransactionForm({
     resolver: zodResolver(createTransactionSchema(t)),
     defaultValues: {
       description: defaultValues?.description ?? "",
-      amount: defaultValues?.amount ?? 0,
+      amount: defaultValues?.amount,
       date: defaultValues?.date ?? localDateInput(),
       type: defaultValues?.type ?? 2,
       accountId: defaultValues?.accountId ?? (accounts.length === 1 ? accounts[0].id : ""),
@@ -111,6 +111,7 @@ export function TransactionForm({
           <input
             type="number"
             inputMode="decimal"
+            placeholder={t.placeholders.amount}
             step="0.01"
             min="0"
             id="transaction-amount"

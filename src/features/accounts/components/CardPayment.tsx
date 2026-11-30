@@ -7,7 +7,7 @@ import { createTransfer } from "../../transfers/transfers-service";
 import type { Account } from "../types";
 
 export function CardPayment({ card, bank }: { card: Account; bank: Account }) {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const pt = language === "pt-BR";
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -41,7 +41,7 @@ export function CardPayment({ card, bank }: { card: Account; bank: Account }) {
           <p className="text-sm text-slate-600">{pt ? `O valor sai de ${bank.name} e reduz o saldo devedor do cartão.` : `Payment comes from ${bank.name} and reduces the card balance.`}</p>
           <label className="grid gap-1 text-sm">
             {pt ? "Valor pago" : "Amount paid"}
-            <input name="amount" type="number" min="0.01" step="0.01" inputMode="decimal" defaultValue={card.usedCredit ?? undefined} required className="h-11 rounded-md border px-3" />
+            <input name="amount" type="number" min="0.01" step="0.01" inputMode="decimal" placeholder={t.placeholders.amount} defaultValue={card.usedCredit ?? undefined} required className="h-11 rounded-md border px-3" />
           </label>
           <label className="grid gap-1 text-sm">
             {pt ? "Data do pagamento" : "Payment date"}
