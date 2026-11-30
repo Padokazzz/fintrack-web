@@ -7,6 +7,20 @@ export const languages: { label: string; value: Language }[] = [
 
 export const translations = {
   en: {
+    placeholders: {
+      amount: "e.g. 125.50",
+      balance: "e.g. 0.00",
+      creditLimit: "e.g. 2500.00",
+      installments: "e.g. 2",
+      accountName: "e.g. My bank",
+      cardName: "e.g. My credit card",
+      walletName: "e.g. Cash wallet",
+      categoryName: "e.g. Groceries",
+      name: "Your name",
+      email: "you@example.com",
+      year: "e.g. 2026",
+      code: "e.g. 123456",
+    },
     language: "Language",
     theme: {
       label: "Theme",
@@ -303,6 +317,20 @@ export const translations = {
     },
   },
   "pt-BR": {
+    placeholders: {
+      amount: "Ex.: 125,50",
+      balance: "Ex.: 0,00",
+      creditLimit: "Ex.: 2500,00",
+      installments: "Ex.: 2",
+      accountName: "Ex.: Meu banco",
+      cardName: "Ex.: Meu cartão",
+      walletName: "Ex.: Carteira",
+      categoryName: "Ex.: Mercado",
+      name: "Seu nome",
+      email: "voce@exemplo.com",
+      year: "Ex.: 2026",
+      code: "Ex.: 123456",
+    },
     language: "Idioma",
     theme: {
       label: "Tema",

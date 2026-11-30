@@ -169,7 +169,7 @@ export function RecurrenceForm({ accounts, categories, today, pending, onCreate,
       </label>
       <label className="space-y-1 text-sm">
         <span>{automatic ? labels.amount : labels.optionalAmount}</span>
-        <input name="amount" defaultValue={initialRule?.amount ?? undefined} type="number" inputMode="decimal" min="0.01" step="0.01" className={inputClass} required={automatic} />
+        <input name="amount" defaultValue={initialRule?.amount ?? undefined} type="number" inputMode="decimal" placeholder={t.placeholders.amount} min="0.01" step="0.01" className={inputClass} required={automatic} />
       </label>
       <div className="flex items-end">
         <button type="submit" disabled={pending || !selectedAccount || !selectedCategory || !description.trim()}

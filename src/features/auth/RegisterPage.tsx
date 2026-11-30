@@ -54,7 +54,7 @@ export function RegisterPage() {
           </label>
           <input
             type="text"
-            autoComplete="name"
+            autoComplete="name" placeholder={t.placeholders.name}
             {...register("name")}
             className="mt-1 h-10 w-full rounded-md border border-slate-200 px-3 text-sm outline-none focus:border-emerald-500"
           />
@@ -71,7 +71,7 @@ export function RegisterPage() {
           </label>
           <input
             type="email"
-            autoComplete="email"
+            autoComplete="email" placeholder={t.placeholders.email}
             {...register("email")}
             className="mt-1 h-10 w-full rounded-md border border-slate-200 px-3 text-sm outline-none focus:border-emerald-500"
           />
@@ -89,6 +89,7 @@ export function RegisterPage() {
           <input
             type="password"
             autoComplete="new-password"
+            placeholder={t.validation.passwordMin}
             {...register("password")}
             className="mt-1 h-10 w-full rounded-md border border-slate-200 px-3 text-sm outline-none focus:border-emerald-500"
           />

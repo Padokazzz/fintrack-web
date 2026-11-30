@@ -65,6 +65,7 @@ export function TransactionFilters({
 
           <input
             type="number"
+            placeholder={t.placeholders.year}
             min="2000"
             max="2100"
             value={filters.year ?? ""}

@@ -57,7 +57,7 @@ export function LoginPage() {
           </label>
           <input
             type="email"
-            autoComplete="email"
+            autoComplete="email" placeholder={t.placeholders.email}
             {...register("email")}
             className="mt-1 h-10 w-full rounded-md border border-slate-200 px-3 text-sm outline-none focus:border-emerald-500"
           />

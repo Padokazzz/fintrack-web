@@ -37,7 +37,6 @@ export function TransferForm({
     resolver: zodResolver(createTransferSchema(t)),
     defaultValues: {
       description: "",
-      amount: 0,
       date: getCurrentDate(),
       fromAccountId: "",
       toAccountId: "",
@@ -114,6 +113,8 @@ export function TransferForm({
           </label>
           <input
             type="number"
+            inputMode="decimal"
+            placeholder={t.placeholders.amount}
             min="0"
             step="0.01"
             {...register("amount", { valueAsNumber: true })}

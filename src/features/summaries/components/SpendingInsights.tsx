@@ -99,7 +99,7 @@ export function SpendingInsights() {
   const limitInput = (name: string, title: string, categoryId: string | null) => (
     <label key={name} className="grid gap-1 text-sm font-medium">
       {title}
-      <input name={name} type="number" min="0.01" max="999999999" step="0.01"
+      <input name={name} type="number" inputMode="decimal" placeholder={t.placeholders.amount} min="0.01" max="999999999" step="0.01"
         defaultValue={data.budgets.find((item) => item.categoryId === categoryId)?.limit}
         className="w-full rounded-lg border border-slate-300 px-3 py-2" />
     </label>

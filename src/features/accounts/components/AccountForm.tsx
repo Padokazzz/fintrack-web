@@ -42,7 +42,7 @@ export function AccountForm({
     defaultValues: {
       name: defaultValues?.name ?? "",
       type: defaultValues?.type ?? 1,
-      initialBalance: defaultValues?.initialBalance ?? 0,
+      initialBalance: defaultValues?.initialBalance,
       linkedBankAccountId: defaultValues?.linkedBankAccountId ?? "",
       creditLimit: defaultValues?.creditLimit,
       initialUsedCredit: defaultValues?.initialUsedCredit,
@@ -61,6 +61,7 @@ export function AccountForm({
         <input
           type="text"
           id="account-name"
+          placeholder={isCard ? t.placeholders.cardName : t.placeholders.accountName}
           {...register("name")}
           className="mt-1 h-10 w-full rounded-md border border-slate-200 px-3 text-sm outline-none focus:border-emerald-500"
         />
@@ -100,13 +101,13 @@ export function AccountForm({
           </label>
           <label className="grid gap-1 text-sm">
             {pt ? "Limite total do cartão" : "Total credit limit"}
-            <input type="number" inputMode="decimal" min="0.01" step="0.01"
+            <input type="number" inputMode="decimal" min="0.01" step="0.01" placeholder={t.placeholders.creditLimit}
               {...register("creditLimit", { setValueAs: optionalNumber })} className="h-11 rounded-md border border-slate-300 px-3" />
             {errors.creditLimit && <span role="alert">{errors.creditLimit.message}</span>}
           </label>
           {showInitialBalance && <label className="grid gap-1 text-sm">
             {pt ? "Quanto do limite já foi usado? (opcional)" : "Credit already used (optional)"}
-            <input type="number" inputMode="decimal" min="0" step="0.01"
+            <input type="number" inputMode="decimal" min="0" step="0.01" placeholder={t.placeholders.balance}
               {...register("initialUsedCredit", { setValueAs: optionalNumber })} className="h-11 rounded-md border border-slate-300 px-3" />
             {errors.initialUsedCredit && <span role="alert">{errors.initialUsedCredit.message}</span>}
           </label>}
@@ -122,7 +123,9 @@ export function AccountForm({
             type="number"
             step="0.01"
             id="account-initialBalance"
-          {...register("initialBalance", { valueAsNumber: true })}
+            inputMode="decimal"
+            placeholder={t.placeholders.balance}
+            {...register("initialBalance", { setValueAs: optionalNumber })}
             className="mt-1 h-10 w-full rounded-md border border-slate-200 px-3 text-sm outline-none focus:border-emerald-500"
           />
           {errors.initialBalance && (

@@ -10,7 +10,7 @@ export function AmortizationComparisonForm({ ruleId, item, onClose }: {
   item: SavedAmortization;
   onClose: () => void;
 }) {
-  const { language, locale, currency } = useLanguage();
+  const { language, locale, currency, t } = useLanguage();
   const pt = language === "pt-BR";
   const client = useQueryClient();
   const [before, setBefore] = useState(String(item.remainingBefore ?? ""));
@@ -48,7 +48,7 @@ export function AmortizationComparisonForm({ ruleId, item, onClose }: {
         {fields.map(({ label, value, set, min, readOnly }) => (
           <label key={label} className="grid gap-1 text-sm">
             {label}
-            <input type="number" inputMode="decimal" step="0.01" min={min} required value={value}
+            <input type="number" inputMode="decimal" step="0.01" placeholder={min === "0" ? t.placeholders.balance : t.placeholders.amount} min={min} required value={value}
               readOnly={readOnly} onChange={(event) => set(event.target.value)}
               className="min-h-11 w-full rounded-md border border-slate-300 px-2 read-only:bg-slate-100" />
           </label>

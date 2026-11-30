@@ -8,7 +8,7 @@ import { refreshRecurrenceData } from "./recurrence-cache";
 import { formatScheduledDate, getAmortizations, recordAmortization, type Amortization, type Rule } from "./recurrences-service";
 
 export function AmortizationPanel({ rule, today }: { rule: Rule; today: string }) {
-  const { language, locale, currency } = useLanguage();
+  const { language, locale, currency, t } = useLanguage();
   const pt = language === "pt-BR";
   const client = useQueryClient();
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
@@ -61,12 +61,12 @@ export function AmortizationPanel({ rule, today }: { rule: Rule; today: string }
         </label>
         <label className="grid gap-1 text-sm">
           {pt ? "Valor pago" : "Amount paid"}
-          <input name="amount" type="number" min="0.01" step="0.01" inputMode="decimal" className="min-h-11 rounded-md border px-2" />
+          <input name="amount" type="number" min="0.01" step="0.01" inputMode="decimal" placeholder={t.placeholders.amount} className="min-h-11 rounded-md border px-2" />
         </label>
         <label className="grid gap-1 text-sm">
           {pt ? "Parcelas finais abatidas" : "Final installments removed"}
           <input name="installments" type="number" min="0" max="1212" step="1" disabled={!canReduceTerm}
-            inputMode="numeric" className="min-h-11 rounded-md border px-2 disabled:opacity-50" />
+            inputMode="numeric" placeholder={t.placeholders.installments} className="min-h-11 rounded-md border px-2 disabled:opacity-50" />
         </label>
         {!canReduceTerm && <p className="text-sm text-slate-600 sm:col-span-3">
           {pt ? "Para abater parcelas, o agendamento precisa ter uma data final e parcelas futuras." : "To remove installments, set an end date and make sure future installments remain."}

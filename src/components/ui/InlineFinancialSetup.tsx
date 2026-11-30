@@ -11,7 +11,7 @@ type Props =
   | { kind: "category"; type: TransactionType; suggestion?: string; onCreated: (id: string) => void };
 
 export function InlineFinancialSetup(props: Props) {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const pt = language === "pt-BR";
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -47,7 +47,7 @@ export function InlineFinancialSetup(props: Props) {
     <div className="mt-1 grid gap-2 rounded-md border border-slate-200 p-3">
       <label className="grid gap-1 text-sm">
         {isWallet ? (pt ? "Nome da carteira" : "Wallet name") : isAccount ? (pt ? "Nome do banco ou da conta" : "Bank or account name") : (pt ? "Nome da categoria" : "Category name")}
-        <input value={name} onChange={(event) => setName(event.target.value)} maxLength={80}
+        <input placeholder={isWallet ? t.placeholders.walletName : isAccount ? t.placeholders.accountName : t.placeholders.categoryName} value={name} onChange={(event) => setName(event.target.value)} maxLength={80}
           onKeyDown={(event) => {
             if (event.key !== "Enter") return;
             event.preventDefault();
@@ -57,7 +57,7 @@ export function InlineFinancialSetup(props: Props) {
       {isAccount && <label className="grid gap-1 text-sm">
         {pt ? "Saldo atual (opcional)" : "Current balance (optional)"}
         <input value={balance} onChange={(event) => setBalance(event.target.value)} inputMode="decimal"
-          aria-invalid={!balanceIsValid} placeholder="0" className="min-h-11 rounded-md border px-2" />
+          aria-invalid={!balanceIsValid} placeholder={t.placeholders.balance} className="min-h-11 rounded-md border px-2" />
         {!balanceIsValid && <span>{pt ? "Use um valor positivo com até duas casas decimais." : "Enter a positive amount with up to two decimal places."}</span>}
       </label>}
       {mutation.isError && <Alert variant="error">{pt ? "Não foi possível salvar. Confira o nome e tente novamente." : "Could not save. Check the name and try again."}</Alert>}
