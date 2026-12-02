@@ -16,6 +16,11 @@ export async function updateAccount(id: string, data: UpdateAccountRequest) {
   return response.data;
 }
 
+export async function adjustAccountBalance(id: string, balance: number, expectedBalance: number) {
+  const response = await api.put<Account>(`/Accounts/${id}/balance`, { balance, expectedBalance });
+  return response.data;
+}
+
 export async function deleteAccount(id: string) {
   await api.delete(`/Accounts/${id}`);
 }

@@ -11,9 +11,10 @@ type AccountCardProps = {
   onAddCard?: () => void;
   onEdit: (account: Account) => void;
   onDelete: (account: Account) => void;
+  onAdjustBalance: (account: Account) => void;
 };
 
-export function AccountCard({ account, bank, linkedCards = [], onAddCard, onEdit, onDelete }: AccountCardProps) {
+export function AccountCard({ account, bank, linkedCards = [], onAddCard, onEdit, onDelete, onAdjustBalance }: AccountCardProps) {
   const { currency, locale, t, language } = useLanguage();
 
   const pt = language === "pt-BR";
@@ -30,7 +31,7 @@ export function AccountCard({ account, bank, linkedCards = [], onAddCard, onEdit
   };
 
   return (
-    <article className="rounded-lg border border-slate-200 bg-white p-5">
+    <article className="min-w-0 rounded-xl border border-slate-300 bg-white p-4 sm:p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold text-slate-950">
@@ -83,12 +84,17 @@ export function AccountCard({ account, bank, linkedCards = [], onAddCard, onEdit
           <strong className="mt-1 block text-2xl font-semibold text-slate-950">{money(account.currentBalance)}</strong>
         </div>
       )}
+      <button type="button" aria-haspopup="dialog" onClick={() => onAdjustBalance(account)}
+        className="mt-3 min-h-11 rounded-md border border-slate-300 px-3 text-sm font-medium">
+        {account.type === 4 ? t.accounts.adjustCardBalance : t.accounts.adjustBalance}
+      </button>
       {linkedCards.length > 0 && (
-        <div className="mt-4 grid gap-3">
-          {linkedCards.map((card) => <AccountCard key={card.id} account={card} bank={account} onEdit={onEdit} onDelete={onDelete} />)}
+        <div className="mt-5 grid gap-3 border-t border-slate-300 pt-4">
+          <p className="text-sm font-semibold text-slate-700">{pt ? "Cartões vinculados" : "Linked cards"}</p>
+          {linkedCards.map((card) => <AccountCard key={card.id} account={card} bank={account} onEdit={onEdit} onDelete={onDelete} onAdjustBalance={onAdjustBalance} />)}
         </div>
       )}
-      {onAddCard && <button type="button" onClick={onAddCard} className="mt-4 min-h-11 rounded-md border border-slate-300 px-3 text-sm">
+      {onAddCard && <button type="button" aria-haspopup="dialog" onClick={onAddCard} className="mt-4 min-h-11 rounded-md border border-slate-300 px-3 text-sm">
         {pt ? "Adicionar cartão deste banco" : "Add a card from this bank"}
       </button>}
     </article>

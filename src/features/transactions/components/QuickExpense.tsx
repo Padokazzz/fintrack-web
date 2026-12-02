@@ -38,7 +38,7 @@ export function QuickExpense() {
         </Alert>
       )}
       {accounts.data && (
-        <div className={firstEntry ? "space-y-3 rounded-lg border border-slate-200 bg-white p-4" : undefined}>
+        <div className={firstEntry ? "space-y-3" : undefined}>
           {firstEntry && <p className="text-sm text-slate-600">{pt
             ? "Na primeira despesa, você pode cadastrar uma conta bancária, um cartão ou uma carteira de dinheiro."
             : "For your first expense, you can add a bank account, a credit card, or a cash wallet."}</p>}

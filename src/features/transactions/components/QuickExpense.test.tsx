@@ -59,6 +59,9 @@ test.each([
     name: existingAccount ? /Registrar gasto|Record expense/ : /Registrar primeira despesa|Record your first expense/,
   }));
   const dialog = within(await screen.findByRole("dialog", { name: /Novo lançamento|New entry/ }));
+  if (existingAccount) {
+    fireEvent.click(await dialog.findByRole("button", { name: /Cadastrar conta, cartão ou carteira|Add an account, card, or wallet/ }));
+  }
   expect(await dialog.findByRole("button", { name: bank.choice })).toBeTruthy();
   expect(await dialog.findByRole("button", { name: creditCard.choice })).toBeTruthy();
   const description = await dialog.findByRole("textbox");
