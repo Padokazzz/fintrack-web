@@ -120,7 +120,7 @@ export function RecurrencesPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold text-slate-950">{labels.title}</h1>
@@ -151,8 +151,8 @@ export function RecurrencesPage() {
         </FormDialog>
       )}
 
-      <section className="space-y-3">
-        <h2 className="font-semibold text-slate-950">{labels.upcoming}</h2>
+      <section aria-labelledby="upcoming-entries-heading" className="space-y-4 border-t border-slate-300 pt-5">
+        <h2 id="upcoming-entries-heading" className="text-lg font-semibold text-slate-950">{labels.upcoming}</h2>
         {agenda.data && nextItems.length === 0 && <p className="text-sm text-slate-500">{labels.emptyAgenda}</p>}
         {nextItems.map((item) => {
           const overdue = overdueCounts.get(item.ruleId) ?? 0;
@@ -166,7 +166,7 @@ export function RecurrencesPage() {
               {renderInstallment(item)}
               {installments.length > 1 && (
                 <details className="border-t border-slate-200 pt-3">
-                  <summary className="cursor-pointer text-sm font-medium">{labels.installments}</summary>
+                  <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">{labels.installments}</summary>
                   <div className="mt-3 space-y-4">
                     {installments.slice(1).map((installment) => (
                       <div key={installment.date}>{renderInstallment(installment)}</div>
@@ -201,8 +201,8 @@ export function RecurrencesPage() {
         </details>
       )}
 
-      <section className="space-y-3">
-        <h2 className="font-semibold text-slate-950">{labels.rules}</h2>
+      <section aria-labelledby="recurring-rules-heading" className="space-y-4 border-t border-slate-300 pt-5">
+        <h2 id="recurring-rules-heading" className="text-lg font-semibold text-slate-950">{labels.rules}</h2>
         {rules.data?.length === 0 && <p className="text-sm text-slate-500">{labels.emptyRules}</p>}
         {rules.data?.map((rule) => {
           const ended = Boolean(rule.endsOn && rule.nextDate > rule.endsOn);
@@ -214,7 +214,7 @@ export function RecurrencesPage() {
                   {accountNames.get(rule.accountId)}{paymentLabel(rule.paymentMethod)} · {rule.automatic ? labels.automatic : labels.manual} · {ended ? (pt ? "Encerrado" : "Ended") : rule.paused ? labels.paused : labels.nextRun(formatScheduledDate(rule.nextDate, locale))}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 border-t border-slate-200 pt-3">
                 {!ended && <button type="button" className={actionClass} onClick={() => setEditing(editing === rule.id ? undefined : rule.id)}>
                   {t.recurrences.editFuture}
                 </button>}

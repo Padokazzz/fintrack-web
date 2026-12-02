@@ -17,6 +17,7 @@ test("sets up a monthly streaming expense on a credit card from the preset", () 
       today="2026-11-27" pending={false} onCreate={onCreate} />
   </LanguageProvider></QueryClientProvider>);
 
+  fireEvent.click(screen.getByText(/Usar um modelo|Use a template/));
   fireEvent.click(screen.getByRole("button", { name: "Streaming" }));
   fireEvent.change(screen.getByLabelText(/Como registrar|Mode/), { target: { value: "automatic" } });
   fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "19.90" } });
@@ -41,9 +42,11 @@ test("links a financing installment to a bank for direct debit while keeping con
     ]} today="2026-11-27" pending={false} onCreate={onCreate} />
   </LanguageProvider></QueryClientProvider>);
 
+  fireEvent.click(screen.getByText(/Usar um modelo|Use a template/));
   fireEvent.click(screen.getByRole("button", { name: /Financiamento|Financing/ }));
   fireEvent.change(screen.getByLabelText(/Como você paga|How do you pay/), { target: { value: "1" } });
   expect(screen.queryByRole("option", { name: /Credit card/ })).toBeNull();
+  fireEvent.click(screen.getByText(/Definir última parcela|Set final installment/));
   fireEvent.change(screen.getByLabelText(/Até quando|End date/), { target: { value: "2027-11-27" } });
   fireEvent.click(screen.getByRole("button", { name: /Salvar agendamento|Save recurrence/ }));
   expect(onCreate).toHaveBeenCalledWith(expect.objectContaining({

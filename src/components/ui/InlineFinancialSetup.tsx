@@ -9,7 +9,7 @@ import { Alert } from "./Alert";
 type PaymentAccountType = 1 | 3 | 4;
 
 type Props =
-  | { kind: "account"; accountType?: PaymentAccountType; onCreated: (id: string) => void }
+  | { kind: "account"; accountType?: PaymentAccountType; compact?: boolean; onCreated: (id: string) => void }
   | { kind: "category"; type: TransactionType; suggestion?: string; onCreated: (id: string) => void };
 
 export function InlineFinancialSetup(props: Props) {
@@ -17,6 +17,7 @@ export function InlineFinancialSetup(props: Props) {
   const pt = language === "pt-BR";
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [showChoices, setShowChoices] = useState(false);
   const [accountType, setAccountType] = useState<PaymentAccountType | null>(null);
   const [name, setName] = useState("");
   const [balance, setBalance] = useState("");
@@ -40,6 +41,7 @@ export function InlineFinancialSetup(props: Props) {
       if (isAccount) await queryClient.invalidateQueries({ queryKey: ["overall-balance"] });
       props.onCreated(item.id);
       close();
+      setShowChoices(false);
     },
   });
   const label = isCard ? (pt ? "Cadastrar cartão" : "Add credit card")
@@ -68,12 +70,20 @@ export function InlineFinancialSetup(props: Props) {
     ] as const;
 
     return (
-      <div className="mt-2 flex flex-wrap gap-2">
-        {options.map(({ type, text }) => (
-          <button key={type} type="button"
-            className="min-h-11 rounded-md border border-slate-300 px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            onClick={() => openForm(type)}>{text}</button>
-        ))}
+      <div className="mt-2">
+        {props.compact && (
+          <button type="button" aria-expanded={showChoices} onClick={() => setShowChoices((visible) => !visible)}
+            className="min-h-11 text-left text-sm font-medium text-emerald-700 underline underline-offset-2">
+            {pt ? "Cadastrar conta, cartão ou carteira" : "Add an account, card, or wallet"}
+          </button>
+        )}
+        {(!props.compact || showChoices) && <div className="flex flex-wrap gap-2">
+          {options.map(({ type, text }) => (
+            <button key={type} type="button"
+              className="min-h-11 rounded-md border border-slate-300 px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              onClick={() => openForm(type)}>{text}</button>
+          ))}
+        </div>}
       </div>
     );
   }

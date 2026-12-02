@@ -60,15 +60,14 @@ export function DashboardPage() {
   const transactions = transactionsQuery.data?.items ?? [];
 
   return (
-    <div className="space-y-4 sm:space-y-5">
-      <header className="grid gap-3 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
+    <div className="space-y-8">
+      <header>
         <h1 className="text-2xl font-semibold tracking-tight text-slate-950">{t.summaries.dashboardTitle}</h1>
-        <MonthYearSelector month={month} year={year} onMonthChange={setMonth} onYearChange={setYear} />
       </header>
 
-      <div className="space-y-2">
+      <div className="grid gap-3 rounded-xl border border-slate-300 bg-white p-4 sm:grid-cols-2 sm:items-center">
         <QuickExpense />
-        <div>
+        <div className="border-t border-slate-300 pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
           <Link to="/recurrences?new=1" aria-describedby="schedule-hint"
             className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-emerald-700">
             <Plus aria-hidden="true" className="size-4 shrink-0" />
@@ -90,8 +89,12 @@ export function DashboardPage() {
         <Alert variant="error">{t.summaries.loadAccountsError}</Alert>
       )}
 
-      <section aria-label={pt ? "Saldos" : "Balances"} className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-        <dl>
+      <section aria-labelledby="balance-overview-heading" className="min-w-0 space-y-4 border-t border-slate-300 pt-5">
+        <div className="grid gap-3 sm:flex sm:flex-wrap sm:items-end sm:justify-between">
+          <h2 id="balance-overview-heading" className="text-lg font-semibold text-slate-950">{pt ? "Saldo e resultado do mês" : "Balance and monthly result"}</h2>
+          <MonthYearSelector month={month} year={year} onMonthChange={setMonth} onYearChange={setYear} />
+        </div>
+        <dl className="rounded-xl border border-slate-300 bg-white p-4 sm:p-5">
           <div className="pb-3">
             <dt className="text-sm font-medium text-slate-600">{pt ? "Saldo líquido das contas" : "Net account balance"}</dt>
             <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-slate-950 sm:text-3xl">
@@ -116,19 +119,25 @@ export function DashboardPage() {
         </dl>
       </section>
 
-      <UpcomingRecurrences />
-      <SpendingInsights />
-      {!transactionsQuery.isError && <RecentTransactions transactions={transactions} isLoading={transactionsQuery.isLoading} />}
-      <details className="group min-w-0 rounded-xl border border-slate-200 bg-white" onToggle={(event) => setShowDetails(event.currentTarget.open)}>
-        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-semibold text-slate-950 [&::-webkit-details-marker]:hidden">
-          {pt ? "Gráfico e gastos por categoria" : "Chart and spending by category"}
-          <ChevronDown aria-hidden="true" className="size-4 shrink-0 group-open:rotate-180" />
-        </summary>
-        {showDetails && <div className="grid min-w-0 gap-3 border-t border-slate-200 p-2 sm:p-3 lg:grid-cols-2">
-          {!summaryQuery.isError && <MonthlyOverviewChart totalIncome={totalIncome} totalExpense={totalExpense} finalBalance={finalBalance} />}
-          <CategoryReport month={month} year={year} />
-        </div>}
-      </details>
+      <section aria-labelledby="financial-planning-heading" className="space-y-4 border-t border-slate-300 pt-5">
+        <h2 id="financial-planning-heading" className="text-lg font-semibold text-slate-950">{pt ? "Planejamento" : "Planning"}</h2>
+        <UpcomingRecurrences />
+        <SpendingInsights />
+      </section>
+      <section aria-labelledby="monthly-activity-heading" className="space-y-4 border-t border-slate-300 pt-5">
+        <h2 id="monthly-activity-heading" className="text-lg font-semibold text-slate-950">{pt ? "Atividade do mês" : "Monthly activity"}</h2>
+        {!transactionsQuery.isError && <RecentTransactions transactions={transactions} isLoading={transactionsQuery.isLoading} />}
+        <details className="group min-w-0 rounded-xl border border-slate-200 bg-white" onToggle={(event) => setShowDetails(event.currentTarget.open)}>
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-semibold text-slate-950 [&::-webkit-details-marker]:hidden">
+            {pt ? "Gráfico e gastos por categoria" : "Chart and spending by category"}
+            <ChevronDown aria-hidden="true" className="size-4 shrink-0 group-open:rotate-180" />
+          </summary>
+          {showDetails && <div className="grid min-w-0 gap-3 border-t border-slate-200 p-2 sm:p-3 lg:grid-cols-2">
+            {!summaryQuery.isError && <MonthlyOverviewChart totalIncome={totalIncome} totalExpense={totalExpense} finalBalance={finalBalance} />}
+            <CategoryReport month={month} year={year} />
+          </div>}
+        </details>
+      </section>
     </div>
   );
 }
