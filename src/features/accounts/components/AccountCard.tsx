@@ -11,9 +11,10 @@ type AccountCardProps = {
   onAddCard?: () => void;
   onEdit: (account: Account) => void;
   onDelete: (account: Account) => void;
+  onAdjustBalance: (account: Account) => void;
 };
 
-export function AccountCard({ account, bank, linkedCards = [], onAddCard, onEdit, onDelete }: AccountCardProps) {
+export function AccountCard({ account, bank, linkedCards = [], onAddCard, onEdit, onDelete, onAdjustBalance }: AccountCardProps) {
   const { currency, locale, t, language } = useLanguage();
 
   const pt = language === "pt-BR";
@@ -83,9 +84,13 @@ export function AccountCard({ account, bank, linkedCards = [], onAddCard, onEdit
           <strong className="mt-1 block text-2xl font-semibold text-slate-950">{money(account.currentBalance)}</strong>
         </div>
       )}
+      <button type="button" aria-haspopup="dialog" onClick={() => onAdjustBalance(account)}
+        className="mt-3 min-h-11 rounded-md border border-slate-300 px-3 text-sm font-medium">
+        {account.type === 4 ? t.accounts.adjustCardBalance : t.accounts.adjustBalance}
+      </button>
       {linkedCards.length > 0 && (
         <div className="mt-4 grid gap-3">
-          {linkedCards.map((card) => <AccountCard key={card.id} account={card} bank={account} onEdit={onEdit} onDelete={onDelete} />)}
+          {linkedCards.map((card) => <AccountCard key={card.id} account={card} bank={account} onEdit={onEdit} onDelete={onDelete} onAdjustBalance={onAdjustBalance} />)}
         </div>
       )}
       {onAddCard && <button type="button" onClick={onAddCard} className="mt-4 min-h-11 rounded-md border border-slate-300 px-3 text-sm">
