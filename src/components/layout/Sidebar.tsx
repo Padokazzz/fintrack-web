@@ -62,7 +62,7 @@ function NavigationLinks({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useLanguage();
 
   return (
-    <nav className="space-y-1">
+    <nav translate="no" className="space-y-1">
       {navItems.map((item) => {
         const Icon = item.icon;
 

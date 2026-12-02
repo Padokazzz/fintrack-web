@@ -45,7 +45,7 @@ export function AccountCard({ account, bank, linkedCards = [], onAddCard, onEdit
           <button
             type="button"
             onClick={() => onEdit(account)}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-slate-600 transition hover:bg-slate-50"
+            className="inline-flex size-11 items-center justify-center rounded-md border border-slate-200 text-slate-600 transition hover:bg-slate-50"
             aria-label={t.accounts.editLabel}
           >
             <Pencil className="h-4 w-4" />
@@ -54,7 +54,7 @@ export function AccountCard({ account, bank, linkedCards = [], onAddCard, onEdit
           <button
             type="button"
             onClick={() => onDelete(account)}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-rose-600 transition hover:bg-rose-50"
+            className="inline-flex size-11 items-center justify-center rounded-md border border-slate-200 text-rose-600 transition hover:bg-rose-50"
             aria-label={t.accounts.deleteLabel}
           >
             <Trash2 className="h-4 w-4" />

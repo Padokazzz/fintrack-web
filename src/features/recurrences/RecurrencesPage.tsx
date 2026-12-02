@@ -1,24 +1,26 @@
 import { ChevronDown } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Alert } from "../../components/ui/Alert";
+import { FormDialog } from "../../components/ui/FormDialog";
 import { getApiErrorMessage } from "../../lib/api-error";
 import { formatCurrency } from "../../lib/formatters";
 import { useLanguage } from "../../lib/i18n/useLanguage";
 import { getAccounts } from "../accounts/accounts-service";
 import { getCategories } from "../categories/categories-service";
+import { DeferOccurrenceButton } from "./DeferOccurrenceButton";
 import { AmortizationPanel } from "./AmortizationPanel";
 import { OccurrenceConfirmation } from "./OccurrenceConfirmation";
 import { RecurrenceEditor } from "./RecurrenceEditor";
 import { refreshRecurrenceData } from "./recurrence-cache";
 import { RecurrenceForm } from "./RecurrenceForm";
 import {
-  createRule, deleteRule, formatScheduledDate, getAgenda,
-  getRules, paymentMethods, setRulePaused, type Rule,
+  createRule, deleteRule, formatScheduledDate, getAgenda, getNextOccurrences, getOverdueCounts,
+  getRules, paymentMethods, setRulePaused, type Rule, type RuleInput, type Scheduled,
 } from "./recurrences-service";
 
-const actionClass = "rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium disabled:opacity-50";
+const actionClass = "min-h-11 rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium disabled:opacity-50";
 
 export function RecurrencesPage() {
   const { t, currency, locale, language } = useLanguage();
@@ -28,6 +30,8 @@ export function RecurrencesPage() {
   const [params, setParams] = useSearchParams();
   const [editing, setEditing] = useState<string>();
   const [amortizing, setAmortizing] = useState<string>();
+  const submission = useRef<{ payload: string; requestId: string } | null>(null);
+  const submitting = useRef(false);
   const showForm = params.get("new") === "1";
   function setShowForm(open: boolean) {
     setParams((current) => {
@@ -47,22 +51,72 @@ export function RecurrencesPage() {
   const creation = useMutation({
     mutationFn: createRule,
     onSuccess: async () => {
+      submission.current = null;
       setShowForm(false);
       await refresh();
     },
   });
+  async function handleCreate(rule: RuleInput) {
+    if (submitting.current) return;
+
+    const payload = JSON.stringify(rule);
+    if (submission.current?.payload !== payload) {
+      submission.current = { payload, requestId: crypto.randomUUID() };
+    }
+
+    submitting.current = true;
+    try {
+      await creation.mutateAsync({ ...rule, requestId: submission.current.requestId });
+    } catch {
+      // The mutation exposes the error and keeps the request ID for retry.
+    } finally {
+      submitting.current = false;
+    }
+  }
+
   const toggle = useMutation({
     mutationFn: (rule: Rule) => setRulePaused(rule.id, !rule.paused),
     onSuccess: refresh,
   });
   const removal = useMutation({ mutationFn: deleteRule, onSuccess: refresh });
   const pending = toggle.isPending || removal.isPending;
-  const operationError = creation.error ?? toggle.error ?? removal.error;
+  const operationError = toggle.error ?? removal.error;
   const accountNames = new Map(agenda.data?.accounts.map((account) => [account.id, account.name]));
+
+  const nextItems = getNextOccurrences(agenda.data);
+  const overdueCounts = getOverdueCounts(agenda.data);
+  const scheduledRules = new Set<string>();
+  const itemsByRule = new Map<string, Scheduled[]>();
+  for (const item of agenda.data?.items ?? []) {
+    if (!item.pending) {
+      if (scheduledRules.has(item.ruleId)) continue;
+      scheduledRules.add(item.ruleId);
+    }
+    const items = itemsByRule.get(item.ruleId) ?? [];
+    items.push(item);
+    itemsByRule.set(item.ruleId, items);
+  }
 
   function paymentLabel(method: Rule["paymentMethod"]) {
     const payment = paymentMethods.find(({ id }) => id === method);
     return payment ? ` · ${pt ? payment.pt : payment.en}` : "";
+  }
+
+  function renderInstallment(item: Scheduled) {
+    return (
+      <div key={item.date} className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-sm text-slate-500">
+            {formatScheduledDate(item.date, locale)} · {accountNames.get(item.accountId)}{paymentLabel(item.paymentMethod)} · {item.paymentDeferred ? labels.deferred : item.pending ? labels.pending : item.automatic ? labels.automatic : labels.manual}
+          </p>
+          <p className="text-sm font-medium">{item.amount === null
+            ? labels.unknownAmount
+            : formatCurrency(item.type === 1 ? item.amount : -item.amount, locale, currency)}</p>
+        </div>
+        {item.pending && item.date <= (agenda.data?.today ?? "") && <OccurrenceConfirmation item={item} />}
+        <DeferOccurrenceButton item={item} />
+      </div>
+    );
   }
 
   return (
@@ -72,8 +126,8 @@ export function RecurrencesPage() {
           <h1 className="text-2xl font-semibold text-slate-950">{labels.title}</h1>
           <p className="mt-1 text-sm text-slate-500">{labels.subtitle}</p>
         </div>
-        <button type="button" aria-expanded={showForm} className={actionClass} onClick={() => setShowForm(!showForm)}>
-          {showForm ? labels.close : labels.newRule}
+        <button type="button" aria-haspopup="dialog" disabled={creation.isPending} className={actionClass} onClick={() => { creation.reset(); setShowForm(true); }}>
+          {labels.newRule}
         </button>
       </header>
 
@@ -83,33 +137,46 @@ export function RecurrencesPage() {
       {operationError && <Alert variant="error">{getApiErrorMessage(operationError, labels.saveError)}</Alert>}
       {(agenda.isPending || rules.isPending) && <p className="text-sm text-slate-500">{t.common.loading}</p>}
 
-      {showForm && agenda.data && (
-        <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
-          <RecurrenceForm accounts={accounts.data ?? []} categories={categories.data ?? []}
-            today={agenda.data.today} pending={creation.isPending} onCreate={creation.mutate} />
-        </section>
+      {showForm && (
+        <FormDialog title={labels.newRule} isSaving={creation.isPending} onDismiss={() => setShowForm(false)}>
+          <div className="space-y-3">
+            {(agenda.isError || accounts.isError || categories.isError) && <Alert variant="error">{labels.loadError}</Alert>}
+            {(agenda.isPending || accounts.isPending || categories.isPending) && <p role="status">{t.common.loading}</p>}
+            {creation.isError && <Alert variant="error">{getApiErrorMessage(creation.error, labels.saveError)}</Alert>}
+            {agenda.data && accounts.data && categories.data && (
+              <RecurrenceForm accounts={accounts.data} categories={categories.data}
+                today={agenda.data.today} pending={creation.isPending} onCreate={handleCreate} />
+            )}
+          </div>
+        </FormDialog>
       )}
 
       <section className="space-y-3">
         <h2 className="font-semibold text-slate-950">{labels.upcoming}</h2>
-        {agenda.data?.items.length === 0 && <p className="text-sm text-slate-500">{labels.emptyAgenda}</p>}
-        {agenda.data?.items.map((item) => (
-          <article key={`${item.ruleId}-${item.date}`} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-4">
-            <div>
-              <p className="font-medium">{item.description}</p>
-              <p className="text-sm text-slate-500">
-                {formatScheduledDate(item.date, locale)} · {accountNames.get(item.accountId)}{paymentLabel(item.paymentMethod)} · {item.pending ? labels.pending : item.automatic ? labels.automatic : labels.manual}
-              </p>
-            </div>
-            {item.pending ? (
-              <OccurrenceConfirmation item={item} />
-            ) : (
-              <p className="text-sm font-medium">{item.amount === null
-                ? labels.unknownAmount
-                : formatCurrency(item.type === 1 ? item.amount : -item.amount, locale, currency)}</p>
-            )}
-          </article>
-        ))}
+        {agenda.data && nextItems.length === 0 && <p className="text-sm text-slate-500">{labels.emptyAgenda}</p>}
+        {nextItems.map((item) => {
+          const overdue = overdueCounts.get(item.ruleId) ?? 0;
+          const installments = itemsByRule.get(item.ruleId) ?? [];
+          return (
+            <article key={item.ruleId} className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
+              <div>
+                <p className="font-medium">{item.description}</p>
+                {overdue > 0 && <p className="text-sm font-medium text-rose-700">{labels.overdueCount(overdue)}</p>}
+              </div>
+              {renderInstallment(item)}
+              {installments.length > 1 && (
+                <details className="border-t border-slate-200 pt-3">
+                  <summary className="cursor-pointer text-sm font-medium">{labels.installments}</summary>
+                  <div className="mt-3 space-y-4">
+                    {installments.slice(1).map((installment) => (
+                      <div key={installment.date}>{renderInstallment(installment)}</div>
+                    ))}
+                  </div>
+                </details>
+              )}
+            </article>
+          );
+        })}
       </section>
 
       {agenda.data && (
@@ -149,7 +216,7 @@ export function RecurrencesPage() {
               </div>
               <div className="flex flex-wrap gap-2">
                 {!ended && <button type="button" className={actionClass} onClick={() => setEditing(editing === rule.id ? undefined : rule.id)}>
-                  {pt ? "Editar próximos" : "Edit future entries"}
+                  {t.recurrences.editFuture}
                 </button>}
                 {rule.type === 2 && <button type="button" className={actionClass} aria-expanded={amortizing === rule.id}
                   onClick={() => setAmortizing(amortizing === rule.id ? undefined : rule.id)}>

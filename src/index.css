@@ -164,3 +164,22 @@ body {
 .dark .hover\:bg-emerald-50:hover {
   background-color: rgb(6 78 59 / 0.34);
 }
+
+html:has(.form-dialog[open]) {
+  overflow: hidden;
+}
+
+.form-dialog {
+  max-width: min(42rem, calc(100% - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
+.mobile-nav-link[aria-current="page"] {
+  background-color: #ecfdf5;
+  color: #065f46;
+}
+
+.dark .mobile-nav-link[aria-current="page"] {
+  background-color: #064e3b;
+  color: #d1fae5;
+}

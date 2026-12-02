@@ -66,7 +66,7 @@ export function TransactionRow({
             type="button"
             onClick={() => onEdit(transaction)}
             title={t.transactions.editLabel}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-950"
+            className="inline-flex size-11 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-950"
           >
             <Pencil className="h-4 w-4" />
           </button>
@@ -75,7 +75,7 @@ export function TransactionRow({
             type="button"
             onClick={() => onDelete(transaction)}
             title={t.transactions.deleteLabel}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-500 transition hover:bg-rose-50 hover:text-rose-700"
+            className="inline-flex size-11 items-center justify-center rounded-md text-slate-500 transition hover:bg-rose-50 hover:text-rose-700"
           >
             <Trash2 className="h-4 w-4" />
           </button>

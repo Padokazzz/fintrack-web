@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Alert } from "../../components/ui/Alert";
+import { FormDialog } from "../../components/ui/FormDialog";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { getApiErrorMessage } from "../../lib/api-error";
 import { useLanguage } from "../../lib/i18n/useLanguage";
@@ -135,11 +136,11 @@ export function CategoriesPage() {
       )}
 
       {editingCategory && (
-        <section className="rounded-lg border border-slate-200 bg-white p-5">
-          <h2 className="mb-4 text-base font-semibold text-slate-950">
-            {t.categories.editCategory}
-          </h2>
-
+        <FormDialog
+          title={t.categories.editCategory}
+          isSaving={updateMutation.isPending}
+          onDismiss={() => setEditingCategory(null)}
+        >
           {updateMutation.isError && (
             <div className="mb-4">
               <Alert variant="error">
@@ -152,6 +153,7 @@ export function CategoriesPage() {
           )}
 
           <CategoryForm
+            key={editingCategory.id}
             defaultValues={{
               name: editingCategory.name,
               type: editingCategory.type,
@@ -160,7 +162,7 @@ export function CategoriesPage() {
             isSubmitting={updateMutation.isPending}
             onSubmit={handleUpdate}
           />
-        </section>
+        </FormDialog>
       )}
 
       {categoriesQuery.isLoading && (
@@ -193,6 +195,7 @@ export function CategoriesPage() {
               category={category}
               onEdit={(selectedCategory) => {
                 setIsFormOpen(false);
+                updateMutation.reset();
                 setEditingCategory(selectedCategory);
               }}
               onDelete={handleDelete}

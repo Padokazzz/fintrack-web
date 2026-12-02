@@ -28,6 +28,7 @@ export type Scheduled = Pick<RuleInput, "description" | "accountId" | "type" | "
   ruleId: string;
   date: string;
   pending: boolean;
+  paymentDeferred?: boolean;
 };
 
 export type Agenda = {
@@ -43,6 +44,34 @@ export type Agenda = {
   }[];
 };
 
+export function getNextOccurrences(agenda: Agenda | undefined) {
+  const seen = new Set<string>();
+  // The agenda is ordered by date, including occurrences awaiting confirmation.
+  return (agenda?.items ?? []).filter((item) => {
+    if (seen.has(item.ruleId)) return false;
+    seen.add(item.ruleId);
+    return true;
+  });
+}
+
+export function getOverdueCounts(agenda: Agenda | undefined) {
+  const counts = new Map<string, number>();
+  if (!agenda) return counts;
+
+  for (const item of agenda.items) {
+    const overdue = item.date < agenda.today || (item.paymentDeferred && item.date === agenda.today);
+    if (item.type === 2 && item.pending && overdue) {
+      counts.set(item.ruleId, (counts.get(item.ruleId) ?? 0) + 1);
+    }
+  }
+
+  return counts;
+}
+
+export async function deferOccurrence(item: Scheduled) {
+  await api.put(`/recurrences/${item.ruleId}/occurrences/${item.date}/defer`);
+}
+
 export async function getAgenda() {
   return (await api.get<Agenda>("/recurrences/agenda")).data;
 }
@@ -51,7 +80,7 @@ export async function getRules() {
   return (await api.get<Rule[]>("/recurrences")).data;
 }
 
-export async function createRule(rule: RuleInput) {
+export async function createRule(rule: RuleInput & { requestId: string }) {
   await api.post("/recurrences", rule);
 }
 

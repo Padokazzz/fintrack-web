@@ -19,6 +19,7 @@ type TransactionFormProps = {
   defaultValues?: Partial<TransactionFormData>;
   submitLabel: string;
   isSubmitting: boolean;
+  paymentFirst?: boolean;
   onSubmit: (data: TransactionFormData) => void;
   onCancel: () => void;
 };
@@ -37,6 +38,7 @@ export function TransactionForm({
   defaultValues,
   submitLabel,
   isSubmitting,
+  paymentFirst = false,
   onSubmit,
   onCancel,
 }: TransactionFormProps) {
@@ -77,12 +79,48 @@ export function TransactionForm({
     valueAsNumber: true,
   });
 
+  const paymentField = (
+    <div>
+      {paymentFirst && accounts.length === 0 ? (
+        <p className="text-sm font-medium text-slate-700">{selectedType === 2 ? (pt ? "Como você pagou?" : "How did you pay?") : (pt ? "Onde você recebeu?" : "Where did you receive it?")}</p>
+      ) : (
+        <label htmlFor="transaction-accountId" className="text-sm font-medium text-slate-700">
+          {paymentFirst && selectedType === 2 ? (pt ? "Forma de pagamento" : "Payment method") : t.transactions.account}
+        </label>
+      )}
+
+      <select
+        hidden={paymentFirst && accounts.length === 0}
+        id="transaction-accountId"
+        value={selectedAccount}
+        {...register("accountId")}
+        className="mt-1 h-10 w-full rounded-md border border-slate-200 px-3 text-sm outline-none focus:border-emerald-500"
+      >
+        <option value="">{t.transactions.selectAccount}</option>
+
+        {accounts.map((account) => (
+          <option key={account.id} value={account.id}>
+            {account.type === 4 ? `${account.name} · ${pt ? "Crédito" : "Credit"}` : account.name}
+          </option>
+        ))}
+      </select>
+
+      <InlineFinancialSetup kind="account" onCreated={(id) => setValue("accountId", id, { shouldValidate: true })} />
+      {errors.accountId && (
+        <p className="mt-1 text-sm text-rose-600">
+          {errors.accountId.message}
+        </p>
+      )}
+    </div>
+  );
+
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
       className="space-y-5"
     >
       <div className="grid gap-4 md:grid-cols-2">
+        {paymentFirst && <div className="md:col-span-2">{paymentField}</div>}
         <div className="md:col-span-2">
           <label htmlFor="transaction-description" className="text-sm font-medium text-slate-700">
             {t.transactions.descriptionLabel}
@@ -178,33 +216,7 @@ export function TransactionForm({
           )}
         </div>
 
-        <div>
-          <label htmlFor="transaction-accountId" className="text-sm font-medium text-slate-700">
-            {t.transactions.account}
-          </label>
-
-          <select
-            id="transaction-accountId"
-            value={selectedAccount}
-            {...register("accountId")}
-            className="mt-1 h-10 w-full rounded-md border border-slate-200 px-3 text-sm outline-none focus:border-emerald-500"
-          >
-            <option value="">{t.transactions.selectAccount}</option>
-
-            {accounts.map((account) => (
-              <option key={account.id} value={account.id}>
-                {account.type === 4 ? `${account.name} · ${pt ? "Crédito" : "Credit"}` : account.name}
-              </option>
-            ))}
-          </select>
-
-          <InlineFinancialSetup kind="account" onCreated={(id) => setValue("accountId", id, { shouldValidate: true })} />
-          {errors.accountId && (
-            <p className="mt-1 text-sm text-rose-600">
-              {errors.accountId.message}
-            </p>
-          )}
-        </div>
+        {!paymentFirst && paymentField}
 
         <div>
           <label htmlFor="transaction-categoryId" className="text-sm font-medium text-slate-700">

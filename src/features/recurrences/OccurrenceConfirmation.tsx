@@ -31,7 +31,7 @@ export function OccurrenceConfirmation({ item, onConfirmed }: { item: Scheduled;
         </label>
         <button type="submit" disabled={confirmation.isPending}
           className="min-h-11 rounded-md border border-emerald-700 px-3 text-sm font-medium text-emerald-800 disabled:opacity-50">
-          {t.recurrences.confirm}
+          {item.paymentDeferred ? t.recurrences.confirmPayment : t.recurrences.confirm}
         </button>
       </div>
       {confirmation.isError && <Alert variant="error">{t.recurrences.saveError}</Alert>}
