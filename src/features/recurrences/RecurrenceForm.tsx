@@ -129,8 +129,8 @@ export function RecurrenceForm({ accounts, categories, today, pending, onCreate,
           {pt ? "Escolha a conta, o cartão ou a carteira que você usou para pagar." : "Choose the account, card, or cash wallet used to pay."}
         </p>}
         <div className="grid gap-1">
-          <InlineFinancialSetup kind="account" onCreated={setAccountId} />
-          {type === 2 && paymentMethod !== 1 && <InlineFinancialSetup kind="account" accountType={3} onCreated={setAccountId} />}
+          <InlineFinancialSetup key={paymentMethod === 1 ? "bank" : "payment"}
+            kind="account" accountType={paymentMethod === 1 ? 1 : undefined} onCreated={setAccountId} />
         </div>
       </div>
       <div>

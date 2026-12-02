@@ -6,6 +6,7 @@ import {
 import { ChevronDown, Plus } from "lucide-react";
 import { useState } from "react";
 import { Alert } from "../../components/ui/Alert";
+import { FormDialog } from "../../components/ui/FormDialog";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { Pagination } from "../../components/ui/Pagination";
 import { getApiErrorMessage } from "../../lib/api-error";
@@ -124,6 +125,12 @@ export function TransactionsPage() {
     createMutation.mutate(data);
   }
 
+  function handleEdit(transaction: Transaction) {
+    setIsFormOpen(false);
+    updateMutation.reset();
+    setEditingTransaction(transaction);
+  }
+
   function handleUpdate(data: TransactionFormData) {
     if (!editingTransaction) {
       return;
@@ -171,12 +178,14 @@ export function TransactionsPage() {
 
         <button
           type="button"
+          aria-haspopup="dialog"
           disabled={
             isReferenceDataLoading || accountsQuery.isError || categoriesQuery.isError
           }
           onClick={() => {
             setEditingTransaction(null);
-            setIsFormOpen((current) => !current);
+            createMutation.reset();
+            setIsFormOpen(true);
           }}
           className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
@@ -186,11 +195,11 @@ export function TransactionsPage() {
       </header>
 
       {isFormOpen && (
-        <section className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
-          <h2 className="mb-4 text-base font-semibold text-slate-950">
-            {t.transactions.createTransaction}
-          </h2>
-
+        <FormDialog
+          title={t.transactions.newTransaction}
+          isSaving={createMutation.isPending}
+          onDismiss={() => setIsFormOpen(false)}
+        >
           {createMutation.isError && (
             <div className="mb-4">
               <Alert variant="error">
@@ -203,6 +212,7 @@ export function TransactionsPage() {
           )}
 
           <TransactionForm
+            paymentFirst
             accounts={accounts}
             categories={categories}
             submitLabel={t.transactions.createTransaction}
@@ -210,15 +220,15 @@ export function TransactionsPage() {
             onSubmit={handleCreate}
             onCancel={() => setIsFormOpen(false)}
           />
-        </section>
+        </FormDialog>
       )}
 
       {editingTransaction && (
-        <section className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
-          <h2 className="mb-4 text-base font-semibold text-slate-950">
-            {t.transactions.editTransaction}
-          </h2>
-
+        <FormDialog
+          title={t.transactions.editTransaction}
+          isSaving={updateMutation.isPending}
+          onDismiss={() => setEditingTransaction(null)}
+        >
           {updateMutation.isError && (
             <div className="mb-4">
               <Alert variant="error">
@@ -247,7 +257,7 @@ export function TransactionsPage() {
             onSubmit={handleUpdate}
             onCancel={() => setEditingTransaction(null)}
           />
-        </section>
+        </FormDialog>
       )}
 
       <details className="group min-w-0 rounded-lg border border-slate-200 bg-white">
@@ -355,11 +365,8 @@ export function TransactionsPage() {
                 <div className="mt-4 flex gap-2">
                   <button
                     type="button"
-                    onClick={() => {
-                      setIsFormOpen(false);
-                      setEditingTransaction(transaction);
-                    }}
-                    className="h-9 flex-1 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                    onClick={() => handleEdit(transaction)}
+                    className="min-h-11 flex-1 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
                   >
                     {t.common.edit}
                   </button>
@@ -367,7 +374,7 @@ export function TransactionsPage() {
                   <button
                     type="button"
                     onClick={() => handleDelete(transaction)}
-                    className="h-9 flex-1 rounded-md border border-rose-200 bg-white px-3 text-sm font-medium text-rose-700 transition hover:bg-rose-50"
+                    className="min-h-11 flex-1 rounded-md border border-rose-200 bg-white px-3 text-sm font-medium text-rose-700 transition hover:bg-rose-50"
                   >
                     {t.common.delete}
                   </button>
@@ -419,12 +426,7 @@ export function TransactionsPage() {
                   <TransactionRow
                     key={transaction.id}
                     transaction={transaction}
-                    onEdit={(selectedTransaction) => {
-                      setIsFormOpen(false);
-                      setEditingTransaction(
-                        selectedTransaction
-                      );
-                    }}
+                    onEdit={handleEdit}
                     onDelete={handleDelete}
                   />
                 ))}

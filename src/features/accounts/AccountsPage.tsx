@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Alert } from "../../components/ui/Alert";
+import { FormDialog } from "../../components/ui/FormDialog";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { getApiErrorMessage } from "../../lib/api-error";
 import { useLanguage } from "../../lib/i18n/useLanguage";
@@ -25,10 +26,10 @@ export function AccountsPage() {
   const [bankForNewCard, setBankForNewCard] = useState<Account | null>(null);
 
   const formHeading = useRef<HTMLHeadingElement>(null);
-  const formVisible = Boolean(isFormOpen || bankForNewCard || editingAccount);
+  const formVisible = Boolean(isFormOpen || bankForNewCard);
   useEffect(() => {
     if (formVisible) formHeading.current?.focus();
-  }, [formVisible, bankForNewCard, editingAccount]);
+  }, [formVisible, bankForNewCard]);
 
   const accountsQuery = useQuery({
     queryKey: ["accounts"],
@@ -166,11 +167,11 @@ export function AccountsPage() {
       )}
 
       {editingAccount && (
-        <section className="rounded-lg border border-slate-200 bg-white p-5">
-          <h2 ref={formHeading} tabIndex={-1} className="mb-4 text-base font-semibold text-slate-950">
-            {t.accounts.editAccount}
-          </h2>
-
+        <FormDialog
+          title={t.accounts.editAccount}
+          isSaving={updateMutation.isPending}
+          onDismiss={() => setEditingAccount(null)}
+        >
           {updateMutation.isError && (
             <div className="mb-4">
               <Alert variant="error">
@@ -196,7 +197,7 @@ export function AccountsPage() {
             showInitialBalance={false}
             onSubmit={handleUpdate}
           />
-        </section>
+        </FormDialog>
       )}
 
       {accountsQuery.isLoading && (
@@ -232,6 +233,7 @@ export function AccountsPage() {
               onEdit={(selectedAccount) => {
                 setIsFormOpen(false);
                 setBankForNewCard(null);
+                updateMutation.reset();
                 setEditingAccount(selectedAccount);
               }}
               onDelete={handleDelete}

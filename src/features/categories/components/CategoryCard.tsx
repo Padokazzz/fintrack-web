@@ -39,7 +39,7 @@ export function CategoryCard({
           <button
             type="button"
             onClick={() => onEdit(category)}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-slate-600 transition hover:bg-slate-50"
+            className="inline-flex size-11 items-center justify-center rounded-md border border-slate-200 text-slate-600 transition hover:bg-slate-50"
             aria-label={t.categories.editLabel}
           >
             <Pencil className="h-4 w-4" />
@@ -48,7 +48,7 @@ export function CategoryCard({
           <button
             type="button"
             onClick={() => onDelete(category)}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-rose-600 transition hover:bg-rose-50"
+            className="inline-flex size-11 items-center justify-center rounded-md border border-slate-200 text-rose-600 transition hover:bg-rose-50"
             aria-label={t.categories.deleteLabel}
           >
             <Trash2 className="h-4 w-4" />

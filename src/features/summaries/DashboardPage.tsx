@@ -47,6 +47,7 @@ export function DashboardPage() {
   const overallBalanceQuery = useQuery({
     queryKey: ["overall-balance"],
     queryFn: getOverallBalance,
+    refetchInterval: 15000,
   });
 
   const [showDetails, setShowDetails] = useState(false);
@@ -67,10 +68,14 @@ export function DashboardPage() {
 
       <div className="space-y-2">
         <QuickExpense />
-        <Link to="/recurrences?new=1" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-emerald-700">
-          <Plus aria-hidden="true" className="size-4 shrink-0" />
-          {pt ? "Agendar conta ou salário" : "Schedule a bill or salary"}
-        </Link>
+        <div>
+          <Link to="/recurrences?new=1" aria-describedby="schedule-hint"
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-emerald-700">
+            <Plus aria-hidden="true" className="size-4 shrink-0" />
+            {t.recurrences.newRule}
+          </Link>
+          <p id="schedule-hint" className="text-sm text-slate-500">{t.recurrences.scheduleHint}</p>
+        </div>
       </div>
 
       {summaryQuery.isError && (

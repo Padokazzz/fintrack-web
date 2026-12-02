@@ -9,7 +9,7 @@ const mobileLinks = [
   { to: "/dashboard", icon: House, pt: "Início", en: "Home" },
   { to: "/transactions", icon: List, pt: "Lançamentos", en: "Entries" },
   { to: "/recurrences", icon: CalendarDays, pt: "Contas fixas", en: "Bills" },
-  { to: "/accounts", icon: Wallet, pt: "Contas e cartões", en: "Accounts" },
+  { to: "/accounts", icon: Wallet, pt: "Contas", en: "Accounts" },
 ];
 
 export function AppLayout() {
@@ -33,11 +33,11 @@ export function AppLayout() {
           </main>
         </div>
       </div>
-      <nav aria-label={pt ? "Atalhos principais" : "Main shortcuts"}
+      <nav translate="no" aria-label={pt ? "Atalhos principais" : "Main shortcuts"}
         className="fixed right-[env(safe-area-inset-right)] bottom-0 left-[env(safe-area-inset-left)] z-20 grid grid-cols-4 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
         {mobileLinks.map(({ to, icon: Icon, pt: label, en }) => (
-          <NavLink key={to} to={to} className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1 text-center text-[11px] leading-tight text-slate-700 aria-[current=page]:bg-emerald-50 aria-[current=page]:font-semibold aria-[current=page]:text-emerald-800">
-            <Icon aria-hidden="true" className="h-5 w-5" />
+          <NavLink key={to} to={to} className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1 text-center text-[11px] leading-tight text-slate-700 mobile-nav-link aria-[current=page]:font-semibold">
+            <Icon aria-hidden="true" className="size-5 shrink-0" />
             <span className="max-w-full [overflow-wrap:anywhere]">{pt ? label : en}</span>
           </NavLink>
         ))}

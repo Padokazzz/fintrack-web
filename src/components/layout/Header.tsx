@@ -35,7 +35,7 @@ export function Header({ onMenuClick, menuOpen }: HeaderProps) {
         <button
           type="button"
           onClick={onMenuClick}
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-slate-200 text-slate-700 transition hover:bg-slate-50 md:hidden"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-slate-200 text-slate-700 transition hover:bg-slate-50 md:hidden"
           aria-label={t.nav.openMenu}
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation"
@@ -52,9 +52,9 @@ export function Header({ onMenuClick, menuOpen }: HeaderProps) {
       </div>
 
       <details className="relative z-30 shrink-0">
-        <summary className="flex size-11 cursor-pointer list-none items-center justify-center rounded-lg text-slate-700 hover:bg-slate-50 [&::-webkit-details-marker]:hidden"
-          aria-label={language === "pt-BR" ? "Preferências" : "Preferences"}>
-          <Settings2 aria-hidden="true" className="size-5" />
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-2 text-sm font-medium text-slate-700 hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
+          <Settings2 aria-hidden="true" className="size-5 shrink-0" />
+          {language === "pt-BR" ? "Preferências" : "Preferences"}
         </summary>
         <div className="absolute right-0 top-full mt-1 flex w-64 max-w-[calc(100vw-2rem)] flex-col items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
           <ThemeSelect />
