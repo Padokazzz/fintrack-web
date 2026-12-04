@@ -1,3 +1,4 @@
+import { RouteErrorPage } from "./RouteErrorPage";
 import { NotFoundPage } from "./NotFoundPage";
 import { PasswordRecoveryPage } from "../features/auth/PasswordRecoveryPage";
 import { MyDataPage, PrivacyNoticePage } from "../features/privacy/PrivacyPages";
@@ -8,7 +9,19 @@ import { ProtectedRoute } from "../components/layout/ProtectedRoute";
 import {
   AccountsRoute,
   CategoriesRoute,
+  CommunityRoute,
+  CommunityProfileRoute,
+  MyProfileRoute,
+  EditProfileRoute,
   DashboardRoute,
+  InvestmentsRoute,
+  InsightsRoute,
+  AlertsRoute,
+  GamificationRoute,
+  JournalRoute,
+  GoalsRoute,
+  MarketRoute,
+  ProjectionsRoute,
   LoginRoute,
   MonthlySummaryRoute,
   RegisterRoute,
@@ -19,7 +32,7 @@ import {
 
 const createRouter = isDesktop ? createHashRouter : createBrowserRouter;
 
-export const routes: RouteObject[] = [
+const pages: RouteObject[] = [
   {
     path: "/",
     element: <Navigate to="/dashboard" replace />,
@@ -40,7 +53,19 @@ export const routes: RouteObject[] = [
       {
         element: <AppLayout />,
         children: [
+          { path: "/profile", element: <MyProfileRoute />, handle: { fullProfile: true } },
+          { path: "/profile/edit", element: <EditProfileRoute /> },
+          { path: "/community", element: <CommunityRoute /> },
+          { path: "/community/:username", element: <CommunityProfileRoute />, handle: { fullProfile: true } },
           { path: "/my-data", element: <MyDataPage /> },
+          { path: "/investments", element: <InvestmentsRoute /> },
+          { path: "/insights", element: <InsightsRoute /> },
+          { path: "/alerts", element: <AlertsRoute /> },
+          { path: "/gamification", element: <GamificationRoute /> },
+          { path: "/journal", element: <JournalRoute /> },
+          { path: "/goals", element: <GoalsRoute /> },
+          { path: "/market", element: <MarketRoute /> },
+          { path: "/projections", element: <ProjectionsRoute /> },
           {
             path: "/dashboard",
             element: <DashboardRoute />,
@@ -75,5 +100,7 @@ export const routes: RouteObject[] = [
   },
   { path: "*", element: <NotFoundPage /> },
 ];
+
+export const routes: RouteObject[] = pages.map((route) => ({ ...route, errorElement: <RouteErrorPage /> }));
 
 export const router = createRouter(routes);

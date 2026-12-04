@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import {
   useMutation,
   useQuery,
@@ -42,11 +43,53 @@ export function TransactionsPage() {
   const queryClient = useQueryClient();
   const { currency, locale, t } = useLanguage();
 
-  const [filters, setFilters] = useState<Filters>(
-    getInitialFilters
-  );
+  const [params, setParams] = useSearchParams();
+  const initial = getInitialFilters();
+  function readInteger(key: string, min: number, max: number) {
+    const value = Number(params.get(key));
+    return Number.isInteger(value) && value >= min && value <= max ? value : undefined;
+  }
+  const type = readInteger("type", 1, 2);
+  const category = params.get("category");
+  const filters: Filters = {
+    month: params.has("month") ? readInteger("month", 1, 12) : initial.month,
+    year: params.has("year") ? readInteger("year", 1, 9999) : initial.year,
+    type: type === 1 || type === 2 ? type : undefined,
+    categoryId: category && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(category) ? category : undefined,
+  };
+  const page = readInteger("page", 1, 100000) ?? 1;
+  const isIncomeShortcut = params.get("new") === "income";
 
-  const [page, setPage] = useState(1);
+  function setPage(value: number) {
+    setParams((previous) => {
+      const next = new URLSearchParams(previous);
+      if (value === 1) next.delete("page");
+      else next.set("page", String(value));
+      return next;
+    }, { replace: true });
+  }
+
+  function setFilters(nextFilters: Filters) {
+    setParams((previous) => {
+      const next = new URLSearchParams(previous);
+      next.set("month", String(nextFilters.month ?? ""));
+      next.set("year", String(nextFilters.year ?? ""));
+      next.set("type", String(nextFilters.type ?? ""));
+      next.set("category", nextFilters.categoryId ?? "");
+      next.delete("page");
+      return next;
+    }, { replace: true });
+  }
+
+  function closeCreate(resetPage = false) {
+    setIsFormOpen(false);
+    setParams((previous) => {
+      const next = new URLSearchParams(previous);
+      next.delete("new");
+      if (resetPage) next.delete("page");
+      return next;
+    }, { replace: true });
+  }
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   const [editingTransaction, setEditingTransaction] =
@@ -93,8 +136,7 @@ export function TransactionsPage() {
 
     onSuccess: async () => {
       await refreshFinancialData();
-      setPage(1);
-      setIsFormOpen(false);
+      closeCreate(true);
     },
   });
 
@@ -194,11 +236,19 @@ export function TransactionsPage() {
         </button>
       </header>
 
-      {isFormOpen && (
+      {(accountsQuery.isError || categoriesQuery.isError) && <Alert variant="error">
+        {locale.startsWith("pt") ? "Não conseguimos carregar contas ou categorias." : "Could not load accounts or categories."}
+        {" "}<button type="button" className="min-h-10 underline" onClick={() => {
+          void accountsQuery.refetch();
+          void categoriesQuery.refetch();
+        }}>{locale.startsWith("pt") ? "Tentar novamente" : "Try again"}</button>
+      </Alert>}
+
+      {(isFormOpen || (isIncomeShortcut && accountsQuery.isSuccess && categoriesQuery.isSuccess)) && (
         <FormDialog
           title={t.transactions.newTransaction}
           isSaving={createMutation.isPending}
-          onDismiss={() => setIsFormOpen(false)}
+          onDismiss={() => closeCreate()}
         >
           {createMutation.isError && (
             <div className="mb-4">
@@ -213,12 +263,13 @@ export function TransactionsPage() {
 
           <TransactionForm
             paymentFirst
+            defaultValues={isIncomeShortcut ? { type: 1 } : undefined}
             accounts={accounts}
             categories={categories}
             submitLabel={t.transactions.createTransaction}
             isSubmitting={createMutation.isPending}
             onSubmit={handleCreate}
-            onCancel={() => setIsFormOpen(false)}
+            onCancel={() => closeCreate()}
           />
         </FormDialog>
       )}
@@ -271,12 +322,13 @@ export function TransactionsPage() {
             categories={categories}
             onChange={(nextFilters) => {
               setFilters(nextFilters);
-              setPage(1);
             }}
           />
         </div>
       </details>
 
+      {createMutation.isSuccess && <Alert variant="success">{locale.startsWith("pt") ? "Lançamento registrado. Confira o mês e os filtros para encontrá-lo." : "Entry recorded. Check the month and filters to find it."}</Alert>}
+      {updateMutation.isSuccess && <Alert variant="success">{locale.startsWith("pt") ? "Lançamento atualizado." : "Entry updated."}</Alert>}
       {transactionsQuery.isLoading && (
         <p className="text-sm text-slate-500">
           {t.transactions.loading}

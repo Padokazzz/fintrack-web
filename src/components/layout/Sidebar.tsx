@@ -1,6 +1,7 @@
 import { FinTrackLogo } from "../ui/FinTrackLogo";
 import {
   ArrowLeftRight,
+  Bell, BookOpen, Calculator, CircleGauge, Flag, Trophy, TrendingUp,
   ChartNoAxesCombined,
   CalendarDays,
   LayoutDashboard,
@@ -8,49 +9,33 @@ import {
   X,
   Tags,
   Shield,
-  Wallet,
+  Wallet, UserRound, Users,
 } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { useLanguage } from "../../lib/i18n/useLanguage";
 
-const navItems = [
-  {
-    labelKey: "dashboard",
-    to: "/dashboard",
-    icon: LayoutDashboard,
-  },
-  {
-    labelKey: "accounts",
-    to: "/accounts",
-    icon: Wallet,
-  },
-  {
-    labelKey: "categories",
-    to: "/categories",
-    icon: Tags,
-  },
-  {
-    labelKey: "transactions",
-    to: "/transactions",
-    icon: ArrowLeftRight,
-  },
-  {
-    labelKey: "transfers",
-    to: "/transfers",
-    icon: Repeat2,
-  },
-  {
-    labelKey: "recurrences",
-    to: "/recurrences",
-    icon: CalendarDays,
-  },
-  {
-    labelKey: "reports",
-    to: "/reports/monthly-summary",
-    icon: ChartNoAxesCombined,
-  },
-  { labelKey: "myData", to: "/my-data", icon: Shield },
+const sections = [
+  { pt: "Visão geral", en: "Overview", items: [["dashboard", "/dashboard", LayoutDashboard], ["gamification", "/gamification", Trophy]] },
+  { pt: "Comunidade", en: "Community", items: [
+    ["profile", "/profile", UserRound], ["community", "/community", Users],
+  ] },
+  { pt: "Finanças do dia a dia", en: "Everyday finances", items: [
+    ["transactions", "/transactions", ArrowLeftRight], ["accounts", "/accounts", Wallet],
+    ["transfers", "/transfers", Repeat2], ["recurrences", "/recurrences", CalendarDays],
+    ["categories", "/categories", Tags], ["budget", "/dashboard#budget", CircleGauge],
+    ["reports", "/reports/monthly-summary", ChartNoAxesCombined],
+  ] },
+  { pt: "Investimentos", en: "Investments", items: [
+    ["market", "/market", TrendingUp], ["portfolio", "/investments", Wallet], ["alerts", "/alerts", Bell],
+  ] },
+  { pt: "Planejamento", en: "Planning", items: [
+    ["goals", "/goals", Flag], ["projections", "/projections", Calculator], ["insights", "/insights", ChartNoAxesCombined],
+  ] },
+  { pt: "Rotina financeira", en: "Financial routine", items: [
+    ["journal", "/journal", BookOpen],
+  ] },
+  { pt: "Conta", en: "Account", items: [["myData", "/my-data", Shield]] },
 ] as const;
 
 type SidebarProps = {
@@ -59,34 +44,23 @@ type SidebarProps = {
 };
 
 function NavigationLinks({ onNavigate }: { onNavigate?: () => void }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const { hash } = useLocation();
+  const pt = language === "pt-BR";
 
-  return (
-    <nav translate="no" className="space-y-1">
-      {navItems.map((item) => {
-        const Icon = item.icon;
-
-        return (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            onClick={onNavigate}
-            className={({ isActive }) =>
-              [
-                "flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition",
-                isActive
-                  ? "bg-emerald-50 text-emerald-700"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-950",
-              ].join(" ")
-            }
-          >
-            <Icon className="h-4 w-4" />
-            <span>{t.nav[item.labelKey]}</span>
-          </NavLink>
-        );
-      })}
-    </nav>
-  );
+  return <nav translate="no" aria-label={pt ? "Navegação principal" : "Main navigation"} className="space-y-4">
+    {sections.map(({ pt: label, en, items }) => <div key={label} role="group" aria-label={pt ? label : en}>
+      <p className="px-3 pb-1 text-xs font-semibold text-slate-600">{pt ? label : en}</p>
+      {items.map(([key, to, Icon]) => <NavLink key={to} to={to} onClick={onNavigate}
+        aria-current={key === "budget" ? hash === "#budget" && "location" : key === "dashboard" && hash ? false : "page"}
+        className={({ isActive }) => `flex min-h-10 items-center gap-3 rounded-md px-3 text-sm font-medium ${
+          isActive && (key === "budget" ? hash === "#budget" : key !== "dashboard" || !hash)
+            ? "bg-emerald-50 text-emerald-700" : "text-slate-700 hover:bg-slate-100"}`}>
+        <Icon aria-hidden="true" className="size-4 shrink-0" />
+        {key === "budget" ? pt ? "Orçamento" : "Budget" : t.nav[key]}
+      </NavLink>)}
+    </div>)}
+  </nav>;
 }
 
 export function Sidebar({ isMobileOpen, onMobileClose }: SidebarProps) {

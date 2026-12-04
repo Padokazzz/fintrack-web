@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Alert } from "../../components/ui/Alert";
 import { SummaryCard } from "../../components/ui/SummaryCard";
+import { PerformanceValue } from "../../components/ui/PerformanceValue";
 import { formatCurrency } from "../../lib/formatters";
 import { useLanguage } from "../../lib/i18n/useLanguage";
 import { getTransactions } from "../transactions/transactions-service";
@@ -97,7 +98,7 @@ export function MonthlySummaryPage() {
         <SummaryCard
           title={t.summaries.totalIncome}
           value={
-            summaryQuery.isLoading
+            summaryQuery.isError ? (locale.startsWith("pt") ? "Indisponível" : "Unavailable") : summaryQuery.isLoading
               ? t.common.loading
               : formatCurrency(totalIncome, locale, currency)
           }
@@ -107,7 +108,7 @@ export function MonthlySummaryPage() {
         <SummaryCard
           title={t.summaries.totalExpenses}
           value={
-            summaryQuery.isLoading
+            summaryQuery.isError ? (locale.startsWith("pt") ? "Indisponível" : "Unavailable") : summaryQuery.isLoading
               ? t.common.loading
               : formatCurrency(totalExpense, locale, currency)
           }
@@ -117,20 +118,20 @@ export function MonthlySummaryPage() {
         <SummaryCard
           title={t.common.finalBalance}
           value={
-            summaryQuery.isLoading
+            summaryQuery.isError ? (locale.startsWith("pt") ? "Indisponível" : "Unavailable") : summaryQuery.isLoading
               ? t.common.loading
-              : formatCurrency(finalBalance, locale, currency)
+              : <PerformanceValue value={finalBalance} currency={currency} />
           }
           description={t.summaries.incomeMinusExpenses}
         />
       </section>
 
       <section className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <MonthlyOverviewChart
+        {summaryQuery.isSuccess && <MonthlyOverviewChart
           totalIncome={totalIncome}
           totalExpense={totalExpense}
           finalBalance={finalBalance}
-        />
+        />}
 
         <RecentTransactions
           transactions={transactions}

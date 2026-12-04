@@ -131,3 +131,115 @@ export function RecurrencesRoute() {
     </LazyPage>
   );
 }
+
+const InvestmentsPage = lazy(async () => {
+  const [{ InvestmentsPage }, { PortfolioSummary }, { InvestmentNavigation }] = await Promise.all([
+    import("../features/investments/InvestmentsPage"),
+    import("../features/investments/PortfolioSummary"),
+    import("../features/market/InvestmentNavigation"),
+  ]);
+  return { default: () => <div className="space-y-6"><InvestmentNavigation /><PortfolioSummary /><InvestmentsPage /></div> };
+});
+
+export function InvestmentsRoute() {
+  return <LazyPage><InvestmentsPage /></LazyPage>;
+}
+
+const ProjectionsPage = lazy(() =>
+  import("../features/projections/ProjectionsPage").then((module) => ({
+    default: module.ProjectionsPage,
+  }))
+);
+
+export function ProjectionsRoute() {
+  return <LazyPage><ProjectionsPage /></LazyPage>;
+}
+
+const MarketPage = lazy(() =>
+  import("../features/market/MarketPage").then((module) => ({
+    default: module.MarketPage,
+  }))
+);
+
+export function MarketRoute() {
+  return <LazyPage><MarketPage /></LazyPage>;
+}
+
+const GoalsPage = lazy(() =>
+  import("../features/goals/GoalsPage").then((module) => ({
+    default: module.GoalsPage,
+  }))
+);
+
+export function GoalsRoute() {
+  return <LazyPage><GoalsPage /></LazyPage>;
+}
+
+const JournalPage = lazy(() =>
+  import("../features/journal/JournalPage").then((module) => ({
+    default: module.JournalPage,
+  }))
+);
+
+export function JournalRoute() {
+  return <LazyPage><JournalPage /></LazyPage>;
+}
+
+const GamificationPage = lazy(() =>
+  import("../features/gamification/GamificationPage").then((module) => ({
+    default: module.GamificationPage,
+  }))
+);
+
+export function GamificationRoute() {
+  return <LazyPage><GamificationPage /></LazyPage>;
+}
+
+const AlertsPage = lazy(() =>
+  import("../features/alerts/AlertsPage").then((module) => ({
+    default: module.AlertsPage,
+  }))
+);
+
+export function AlertsRoute() {
+  return <LazyPage><AlertsPage /></LazyPage>;
+}
+
+const InsightsPage = lazy(() =>
+  import("../features/insights/InsightsPage").then((module) => ({
+    default: module.InsightsPage,
+  }))
+);
+
+export function InsightsRoute() {
+  return <LazyPage><InsightsPage /></LazyPage>;
+}
+
+const MyProfilePage = lazy(() =>
+  import("../features/profiles/ProfilePages").then((module) => ({ default: module.MyProfilePage }))
+);
+const EditProfilePage = lazy(() =>
+  import("../features/profiles/ProfilePages").then((module) => ({ default: module.EditProfilePage }))
+);
+const CommunityPage = lazy(() =>
+  import("../features/profiles/ProfilePages").then((module) => ({ default: module.CommunityPage }))
+);
+const CommunityProfilePage = lazy(() =>
+  import("../features/profiles/ProfilePages").then((module) => ({ default: module.CommunityProfilePage }))
+);
+
+export function MyProfileRoute() {
+  return <LazyPage><MyProfilePage /></LazyPage>;
+}
+
+export function EditProfileRoute() {
+  return <LazyPage><EditProfilePage /></LazyPage>;
+}
+
+export function CommunityRoute() {
+  return <LazyPage><CommunityPage /></LazyPage>;
+}
+
+export function CommunityProfileRoute() {
+  return <LazyPage><CommunityProfilePage /></LazyPage>;
+}

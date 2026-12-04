@@ -4,9 +4,26 @@ Organize contas, cartões e despesas recorrentes, registre gastos e acompanhe se
 
 [Abrir o FinTrack](https://fintrack.thecodefy.com/) · [Criar conta](https://fintrack.thecodefy.com/register) · [Recuperar senha](https://fintrack.thecodefy.com/forgot-password) · [Aviso de privacidade](https://fintrack.thecodefy.com/privacy) · [Repositório da API](https://github.com/Padokazzz/FinTrack)
 
+## Estado do FinTrack 2.0
+
+A expansão está disponível na prévia local da branch `feature/fintrack-investments-gamification`. A interface usa a API da mesma revisão, com as migrações aplicadas. O [repositório da API](https://github.com/Padokazzz/FinTrack) reúne o guia Docker e o relatório de prontidão em `docs/IMPLEMENTATION_CHECKLIST.md`.
+
+| Onde ir | O que fazer |
+| --- | --- |
+| **Investimentos → Mercado** | Pesquisar e filtrar ativos, ordenar conforme a variação do período, acompanhar favoritos, consultar gráfico histórico e comparar dois ou três ativos em percentual a partir das mesmas datas UTC. |
+| **Investimentos → Minha carteira** | Cadastrar ativos, registrar movimentações e acompanhar posição, custo e resultados por moeda. |
+| **Planejamento → Metas e Simulador** | Criar metas, alocar receitas e simular com valor inicial, aporte mensal e prazo. As taxas, a inflação e os custos ficam em **Opções avançadas**. |
+| **Missões** | Acessar as três missões do dia, revisar a resposta correta e a explicação, acompanhar XP, nível e emblemas. |
+| **Diário, Análises e Alertas** | Registrar anotações privadas, comparar resultados mensais e acompanhar alertas de preço, variação em 24 horas, concentração da carteira e progresso ou prazo das metas. |
+| **Meu perfil e Comunidade** | Ver o próprio perfil, editar avatar, capa, cores e destaques, pesquisar pessoas, aplaudir e seguir perfis visíveis. A aba **Seguindo** reúne a lista pessoal. |
+
+Uma conta nova pode abrir o Mercado sem cadastrar investimentos. Quando houver histórico compartilhado, os gráficos e o comparativo usam esse mesmo acervo. O painel distingue dados desatualizados, cobertura parcial e valores indisponíveis.
+
+O perfil começa privado. Ao ativar a visibilidade, outras pessoas autenticadas podem ver as informações de perfil escolhidas. Compartilhar emblemas, nível e XP é opcional. O vídeo incorporado aparece no perfil e aguarda a reprodução manual. A carteira e o diário pertencem exclusivamente ao titular.
+
 ## Interface
 
-Capturas da versão atual com dados de demonstração.
+Capturas de referência dos fluxos de finanças do dia a dia, com dados de demonstração.
 
 ![Visão geral do FinTrack em desktop, com saldo, próximos lançamentos e limites](docs/images/dashboard-preview.png)
 
@@ -90,7 +107,7 @@ Se a API estiver em outro endereço, configure `VITE_API_BASE_URL` no ambiente d
 
 ### Pré-requisitos
 
-- Node.js e npm.
+- Node.js 24 e npm, conforme a configuração do CI.
 - Git.
 - FinTrack API em execução.
 
@@ -150,6 +167,11 @@ npm run build
 3. Em **Limites mensais**, defina quanto deseja gastar no total ou por categoria.
 
 ## Executar com Docker
+
+Para testar o FinTrack 2.0 completo, execute a composição a partir do repositório da API com o frontend em `../fintrack-web-2.0`. O frontend atende em `http://localhost:18000` por padrão e encaminha `/api` ao backend. A prévia local de homologação atende em `http://localhost:18121`.
+
+### Apenas o frontend
+
 
 Com a API rodando na porta 8080, construa a imagem e publique o frontend na porta 3000.
 
@@ -262,6 +284,14 @@ os fornecedores e compartilhamentos efetivos e os prazos de retenção.
 Teste o canal para identificação e atendimento de pedidos de correção,
 acesso e exclusão. Defina também o tratamento de cópias de segurança e logs
 com os provedores escolhidos para o piloto.
+
+## Navegação e primeiros passos
+
+O menu agrupa Finanças do dia a dia, Investimentos, Planejamento, Rotina financeira e Conta. O item Orçamento leva aos limites de gastos em Visão geral. Nessa tela, os botões de receita e despesa abrem o formulário correspondente. O guia de primeiros passos aparece para contas sem lançamentos e pode ser ocultado ou retomado.
+
+Lançamentos preserva período, tipo, categoria e página na URL. Mercado mantém as cotações públicas e Minha carteira reúne as posições registradas pelo usuário. Análises compara receitas e despesas entre meses e oferece acesso à carteira para consultar os resultados de investimentos.
+
+Metas permite abrir o Simulador com valor desejado e prazo, quando disponível. Os valores continuam editáveis no simulador e a simulação permanece independente da meta. As missões pendentes oferecem atalhos para as atividades que pontuam. Os cálculos, as permissões e as regras de pontuação permanecem na API.
 
 ---
 

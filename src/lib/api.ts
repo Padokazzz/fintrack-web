@@ -7,8 +7,8 @@ const baseURL = isDesktop ? desktopApiBase : (import.meta.env.VITE_API_BASE_URL 
 const adapter = isDesktop ? desktopAdapter : undefined;
 const sessionHeaders = { "X-FinTrack-Session": "1" };
 
-export const api = axios.create({ baseURL, adapter });
-export const authApi = axios.create({ baseURL, adapter, withCredentials: true });
+export const api = axios.create({ baseURL, adapter, timeout: 60_000 });
+export const authApi = axios.create({ baseURL, adapter, withCredentials: true, timeout: 15_000 });
 
 let refreshing: Promise<string> | undefined;
 let signingOut = false;

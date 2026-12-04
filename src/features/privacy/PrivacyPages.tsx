@@ -24,6 +24,12 @@ export function PrivacyNoticePage() {
         ? "O navegador usa um cookie de sessão para manter seu acesso. Os serviços de hospedagem e banco de dados apoiam a operação do aplicativo. O serviço de e-mail recebe o endereço para entregar os códigos de segurança."
         : "Your browser uses a session cookie to keep you signed in. Hosting and database providers support app operation. The email provider receives your address to deliver security codes."}</p>
       <p>{pt
+        ? "O perfil da comunidade é opcional e privado por padrão. Se você ativar a visibilidade, outros usuários conectados poderão ver seu nome de usuário, nome de exibição, foto ou avatar, frase, bio e interesses. Compartilhar emblemas, nível e XP é uma escolha separada. Perfis visíveis mostram os totais de aplausos e de seguidores. Sua lista de perfis seguidos fica disponível para você na Comunidade."
+        : "A community profile is optional and private by default. If you make it visible, other signed-in users can see your username, display name, photo or avatar, tagline, bio, and interests. Sharing badges, level, and XP is a separate choice. Visible profiles show applause and follower counts. Your list of followed profiles is available to you in the community."}</p>
+      <p>{pt
+        ? "Você pode compartilhar uma capa, cores, destaques e um link de contato no seu perfil visível. Ao visitar um perfil com um vídeo incorporado, o navegador se conecta ao YouTube para exibir o player. Links externos só são abertos ao clicar."
+        : "You can share a cover image, colors, highlights, and a contact link on your visible profile. When you visit a profile with an embedded video, your browser connects to YouTube to display the player. External links open when clicked."}</p>
+      <p>{pt
         ? "Em Meus dados, você pode baixar seus registros e excluir seu cadastro. Para pedir correção ou consultar outros detalhes sobre o tratamento dos seus dados, use o canal de privacidade."
         : "In My data, you can download your records and delete your profile. Use the privacy contact to request corrections or ask how your data is processed."}</p>
       {contact && <p><a href={`mailto:${contact}`} className="text-emerald-700 underline">{contact}</a></p>}
