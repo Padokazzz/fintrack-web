@@ -37,6 +37,7 @@ type Series = {
   coverageLimited?: boolean;
   windows?: HistoryWindow[];
   canExtendHistory?: boolean;
+  historicalFallback?: boolean;
 };
 
 export function MarketDetails({ quote, onClose, providerId }: { quote: Omit<Quote, "value"> & { value: number | null }; onClose: () => void; providerId?: string }) {
@@ -93,8 +94,9 @@ export function MarketDetails({ quote, onClose, providerId }: { quote: Omit<Quot
     </p>}
     {providerId && <p className="text-xs text-slate-600">Referência do último ponto {data?.lastObservedAt ? dateLabel(data.lastObservedAt) : "Indisponível"}</p>}
     {data?.fetchedAt && <p className="text-xs text-slate-600">Série consultada em {formatTime(data.fetchedAt)}{granularity ? ` · Intervalo ${{ m15: "15 minutos", "15m": "15 minutos", h1: "1 hora", "1h": "1 hora", d1: "diário", "1d": "diário", monthly: "mensal" }[granularity] ?? granularity}` : ""}</p>}
+    {data?.historicalFallback && <p className="text-sm text-amber-800">Sem dados na janela recente. Exibindo o último período armazenado.</p>}
     {data?.coverageLimited && <p className="text-sm text-slate-600">A cobertura está parcial. Confira as datas disponíveis acima.</p>}
-    {data?.providerHistoryUnavailable && <p className="text-sm text-slate-600">{data.origin === "provider" ? "Provedor indisponível. Exibindo a última série externa armazenada." : "O provedor não retornou histórico para esta seleção. Quando disponível, o FinTrack exibe o histórico de acompanhamento."}</p>}
+    {data?.providerHistoryUnavailable && <p className="text-sm text-slate-600">{data.origin === "provider" ? "Exibindo a última série externa armazenada." : "O provedor não retornou histórico para esta seleção. Quando disponível, o FinTrack exibe o histórico de acompanhamento."}</p>}
     <dl className="grid grid-cols-2 gap-4 border-t border-slate-200 pt-4 text-sm sm:grid-cols-4">
       {[
         ["Mínima observada", formatValue(displayed?.low, unit)],

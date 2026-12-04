@@ -52,3 +52,21 @@ it("retains the search and period when opening and closing asset details", async
     expect(row?.textContent).toContain("Vol. Indisponível");
   }
 });
+
+it("keeps saved crypto visible when the provider is unavailable", async () => {
+  const data: Quote = {
+    source: "CoinCap", symbol: "BTC", unit: "USD", value: 56000, category: "crypto",
+    observedAt: "2026-12-03T15:00:00Z", fetchedAt: "2026-12-03T15:00:00Z",
+    volume: null, stale: true, providerUnavailable: true, change24HoursPercent: null,
+    change7DaysPercent: null, change30DaysPercent: null,
+  };
+  vi.mocked(api.get).mockImplementation(async (path) => ({
+    data: path === "/market" || path === "/market/public-quotes" ? [data] : [],
+  }));
+  const client = new QueryClient();
+  render(<LanguageProvider><QueryClientProvider client={client}>
+    <MemoryRouter><MarketPage /></MemoryRouter>
+  </QueryClientProvider></LanguageProvider>);
+  await screen.findByRole("heading", { name: "Criptomoedas em destaque" });
+  expect(screen.getAllByText(/Último valor ·/)).toHaveLength(2);
+});

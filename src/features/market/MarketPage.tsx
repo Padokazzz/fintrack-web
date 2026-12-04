@@ -102,8 +102,9 @@ export function MarketPage() {
   const falling = matches.filter((quote) => (movement(quote, period) ?? 0) < 0);
   const selected = all.find((quote) => quote.source === params.get("fonte") && quote.symbol === params.get("ativo"));
   const latest = all.reduce<number | null>((result, quote) => Math.max(result ?? 0, Date.parse(quote.fetchedAt)), null);
-  const crypto = orderQuotes(all.filter((quote) => quote.category === "crypto" && !quote.stale && !quote.providerUnavailable),
-    "rising", period).slice(0, 3);
+  const crypto = orderQuotes(all.filter((quote) => quote.category === "crypto"), "rising", period)
+    .sort((first, second) => Number(first.stale || first.providerUnavailable) - Number(second.stale || second.providerUnavailable))
+    .slice(0, 3);
   const visible = orderQuotes(mode === "rising" ? rising : mode === "falling" ? falling :
     mode === "favorite" ? matches.filter((quote) => followed.has(quoteKey(quote))) : matches, sort, period);
   const periodLabel = marketPeriods.find((item) => item.id === period)?.label;
@@ -187,7 +188,9 @@ export function MarketPage() {
             <QuoteLogo quote={quote} />
             <span><span className="block font-semibold">{assetName(quote)}</span>
               <span className="block text-xs text-slate-600">{formatValue(quote.value, quote.unit)} · {periodLabel}</span>
-              <span className="text-sm font-semibold"><PerformanceValue value={movement(quote, period)} /></span>
+              {quote.stale || quote.providerUnavailable
+                ? <span className="block text-xs text-amber-800">Último valor · {quoteDate(quote)}</span>
+                : <span className="text-sm font-semibold"><PerformanceValue value={movement(quote, period)} /></span>}
             </span>
           </button>
         </li>)}
