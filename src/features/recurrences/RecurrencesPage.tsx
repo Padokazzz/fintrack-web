@@ -131,6 +131,7 @@ export function RecurrencesPage() {
         </button>
       </header>
 
+      {removal.isSuccess && <Alert variant="success">{pt ? "Agendamento removido." : "Schedule removed."}</Alert>}
       {creation.isSuccess && <Alert variant="success">{pt ? "Agendamento salvo." : "Schedule saved."}</Alert>}
       {(agenda.isError || rules.isError || accounts.isError || categories.isError) &&
         <Alert variant="error">{labels.loadError}</Alert>}

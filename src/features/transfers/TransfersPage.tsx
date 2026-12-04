@@ -23,7 +23,7 @@ import type { Transfer } from "./types";
 
 export function TransfersPage() {
   const queryClient = useQueryClient();
-  const { currency, locale, t } = useLanguage();
+  const { currency, locale, t, language } = useLanguage();
   const [page, setPage] = useState(1);
   const [isFormOpen, setIsFormOpen] = useState(false);
 
@@ -101,6 +101,7 @@ export function TransfersPage() {
           {t.transfers.newTransfer}
         </button>
       </header>
+      {(createMutation.isSuccess || deleteMutation.isSuccess) && <Alert variant="success">{language === "pt-BR" ? "Transferências e saldos atualizados." : "Transfers and balances updated."}</Alert>}
 
       {!accountsQuery.isLoading && accounts.length < 2 && (
         <Alert variant="warning">{t.transfers.needsTwoAccounts}</Alert>

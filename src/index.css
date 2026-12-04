@@ -183,3 +183,19 @@ html:has(.form-dialog[open]) {
   background-color: #064e3b;
   color: #d1fae5;
 }
+
+.dark {
+  --finance-positive: #6ee7b7;
+  --finance-negative: #fda4af;
+  --finance-neutral: #94a3b8;
+}
+
+.dark .recharts-cartesian-axis-tick-value {
+  fill: #cbd5e1;
+}
+
+.dark .recharts-default-tooltip {
+  background-color: #1e293b !important;
+  border-color: #475569 !important;
+  color: #f8fafc;
+}

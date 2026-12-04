@@ -19,6 +19,20 @@ export function getApiErrorMessage(
     return networkMessage;
   }
 
+  if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
+    return typeof document !== "undefined" && document.documentElement.lang.startsWith("en")
+      ? "The server took too long to respond. Refresh to check whether your action was completed."
+      : "O servidor demorou a responder. Atualize a página para conferir se a ação foi concluída.";
+  }
+
+  const status = error.response?.status;
+  const pt = typeof document === "undefined" || !document.documentElement.lang.startsWith("en");
+  if (status === 403) return pt ? "Você não tem permissão para esta ação. Confira a conta em uso."
+    : "You do not have permission for this action. Check the account you are using.";
+  if (status === 429) return pt ? "Muitas tentativas em pouco tempo. Aguarde um momento e tente novamente."
+    : "Too many attempts. Wait a moment and try again.";
+  if (status && status >= 500) return fallbackMessage;
+
   const data = error.response?.data;
 
   const errors = data?.errors;
@@ -32,10 +46,6 @@ export function getApiErrorMessage(
 
   if (data?.message) {
     return data.message;
-  }
-
-  if (data?.title) {
-    return data.title;
   }
 
   return fallbackMessage;

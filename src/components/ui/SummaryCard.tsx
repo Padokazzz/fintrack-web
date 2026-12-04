@@ -1,6 +1,8 @@
+import type { ReactNode } from "react";
+
 type SummaryCardProps = {
   title: string;
-  value: string;
+  value: ReactNode;
   description: string;
 };
 

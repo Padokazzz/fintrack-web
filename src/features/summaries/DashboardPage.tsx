@@ -1,12 +1,15 @@
-import { Link } from "react-router-dom";
+import { DailyMissionsSummary } from "../gamification/DailyMissionsSummary";
+import { GettingStarted } from "./components/GettingStarted";
+import { Link, useLocation } from "react-router-dom";
 import { QuickExpense } from "../transactions/components/QuickExpense";
 import { SpendingInsights } from "./components/SpendingInsights";
 import { UpcomingRecurrences } from "../recurrences/UpcomingRecurrences";
 import { CategoryReport } from "./components/CategoryReport";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert } from "../../components/ui/Alert";
 import { ChevronDown, Plus } from "lucide-react";
+import { PerformanceValue } from "../../components/ui/PerformanceValue";
 import { formatCurrency } from "../../lib/formatters";
 import { useLanguage } from "../../lib/i18n/useLanguage";
 import { getTransactions } from "../transactions/transactions-service";
@@ -25,6 +28,14 @@ function getCurrentPeriod() {
 }
 
 export function DashboardPage() {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash !== "#budget") return;
+    const section = document.getElementById("budget");
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView?.({ block: "start" });
+  }, [hash]);
+
   const currentPeriod = getCurrentPeriod();
   const { currency, locale, t, language } = useLanguage();
 
@@ -42,6 +53,11 @@ export function DashboardPage() {
   const transactionsQuery = useQuery({
     queryKey: ["transactions", { month, year }, 1, 5],
     queryFn: () => getTransactions({ month, year }, 1, 5),
+  });
+
+  const entryHistoryQuery = useQuery({
+    queryKey: ["transactions", {}, 1, 1],
+    queryFn: () => getTransactions({}, 1, 1),
   });
 
   const overallBalanceQuery = useQuery({
@@ -65,8 +81,15 @@ export function DashboardPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-slate-950">{t.summaries.dashboardTitle}</h1>
       </header>
 
+      <DailyMissionsSummary />
+
       <div className="grid gap-3 rounded-xl border border-slate-300 bg-white p-4 sm:grid-cols-2 sm:items-center">
-        <QuickExpense />
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <QuickExpense />
+          <Link to="/transactions?new=income" className="inline-flex min-h-11 items-center text-sm font-medium text-emerald-700 underline">
+            {pt ? "Registrar receita" : "Record income"}
+          </Link>
+        </div>
         <div className="border-t border-slate-300 pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
           <Link to="/recurrences?new=1" aria-describedby="schedule-hint"
             className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-emerald-700">
@@ -76,6 +99,8 @@ export function DashboardPage() {
           <p id="schedule-hint" className="text-sm text-slate-500">{t.recurrences.scheduleHint}</p>
         </div>
       </div>
+
+      <GettingStarted eligible={entryHistoryQuery.data?.totalCount === 0} />
 
       {summaryQuery.isError && (
         <Alert variant="error">{t.summaries.loadSummaryError}</Alert>
@@ -106,12 +131,12 @@ export function DashboardPage() {
             {[
               { label: t.common.income, value: totalIncome },
               { label: t.common.expenses, value: totalExpense },
-              { label: pt ? "Resultado do mês" : "Monthly result", value: finalBalance },
-            ].map(({ label, value }) => (
+              { label: pt ? "Resultado do mês" : "Monthly result", value: finalBalance, performance: true },
+            ].map(({ label, value, performance }) => (
               <div key={label} className="min-w-0">
                 <dt className="text-xs text-slate-600">{label}</dt>
                 <dd className="mt-1 text-sm font-semibold tabular-nums text-slate-950 sm:text-base">
-                  {summaryQuery.isError ? unavailable : summaryQuery.isLoading ? t.common.loading : formatCurrency(value, locale, currency)}
+                  {summaryQuery.isError ? unavailable : summaryQuery.isLoading ? t.common.loading : performance ? <PerformanceValue value={value} currency={currency} /> : formatCurrency(value, locale, currency)}
                 </dd>
               </div>
             ))}
@@ -122,7 +147,9 @@ export function DashboardPage() {
       <section aria-labelledby="financial-planning-heading" className="space-y-4 border-t border-slate-300 pt-5">
         <h2 id="financial-planning-heading" className="text-lg font-semibold text-slate-950">{pt ? "Planejamento" : "Planning"}</h2>
         <UpcomingRecurrences />
-        <SpendingInsights />
+        <section id="budget" aria-label={pt ? "Orçamento" : "Budget"} tabIndex={-1} className="scroll-mt-4">
+          <SpendingInsights />
+        </section>
       </section>
       <section aria-labelledby="monthly-activity-heading" className="space-y-4 border-t border-slate-300 pt-5">
         <h2 id="monthly-activity-heading" className="text-lg font-semibold text-slate-950">{pt ? "Atividade do mês" : "Monthly activity"}</h2>
@@ -133,7 +160,7 @@ export function DashboardPage() {
             <ChevronDown aria-hidden="true" className="size-4 shrink-0 group-open:rotate-180" />
           </summary>
           {showDetails && <div className="grid min-w-0 gap-3 border-t border-slate-200 p-2 sm:p-3 lg:grid-cols-2">
-            {!summaryQuery.isError && <MonthlyOverviewChart totalIncome={totalIncome} totalExpense={totalExpense} finalBalance={finalBalance} />}
+            {summaryQuery.isSuccess && <MonthlyOverviewChart totalIncome={totalIncome} totalExpense={totalExpense} finalBalance={finalBalance} />}
             <CategoryReport month={month} year={year} />
           </div>}
         </details>

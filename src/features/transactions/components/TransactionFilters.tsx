@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type {
   Category,
   TransactionType,
@@ -17,6 +18,7 @@ export function TransactionFilters({
   onChange,
 }: TransactionFiltersProps) {
   const { t } = useLanguage();
+  const id = useId();
 
   const availableCategories = filters.type
     ? categories.filter(
@@ -32,11 +34,12 @@ export function TransactionFilters({
     <section className="min-w-0 p-4">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <div>
-          <label className="text-sm font-medium text-slate-700">
+          <label htmlFor={id + "-month"} className="text-sm font-medium text-slate-700">
             {t.summaries.month}
           </label>
 
           <select
+            id={id + "-month"}
             value={filters.month ?? ""}
             onChange={(event) =>
               onChange({
@@ -59,11 +62,12 @@ export function TransactionFilters({
         </div>
 
         <div>
-          <label className="text-sm font-medium text-slate-700">
+          <label htmlFor={id + "-year"} className="text-sm font-medium text-slate-700">
             {t.summaries.year}
           </label>
 
           <input
+            id={id + "-year"}
             type="number"
             placeholder={t.placeholders.year}
             min="2000"
@@ -82,11 +86,12 @@ export function TransactionFilters({
         </div>
 
         <div>
-          <label className="text-sm font-medium text-slate-700">
+          <label htmlFor={id + "-type"} className="text-sm font-medium text-slate-700">
             {t.common.type}
           </label>
 
           <select
+            id={id + "-type"}
             value={filters.type ?? ""}
             onChange={(event) => {
               const type = event.target.value
@@ -108,11 +113,12 @@ export function TransactionFilters({
         </div>
 
         <div>
-          <label className="text-sm font-medium text-slate-700">
+          <label htmlFor={id + "-category"} className="text-sm font-medium text-slate-700">
             {t.transactions.category}
           </label>
 
           <select
+            id={id + "-category"}
             value={filters.categoryId ?? ""}
             onChange={(event) =>
               onChange({

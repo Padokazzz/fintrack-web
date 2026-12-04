@@ -7,6 +7,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { performanceColors, performanceTone } from "../../../lib/performance";
 import { formatCurrency } from "../../../lib/formatters";
 import { useLanguage } from "../../../lib/i18n/useLanguage";
 
@@ -27,17 +28,17 @@ export function MonthlyOverviewChart({
     {
       name: t.common.income,
       amount: totalIncome,
-      fill: "#059669",
+      fill: performanceColors.positive,
     },
     {
       name: t.common.expenses,
       amount: totalExpense,
-      fill: "#e11d48",
+      fill: performanceColors.negative,
     },
     {
       name: t.common.balance,
       amount: finalBalance,
-      fill: finalBalance >= 0 ? "#2563eb" : "#e11d48",
+      fill: performanceColors[performanceTone(finalBalance)],
     },
   ];
 
@@ -53,9 +54,11 @@ export function MonthlyOverviewChart({
         </p>
       </div>
 
-      <div className="h-56 min-w-0 sm:h-72">
+      {data.every(({ amount }) => amount === 0) ? <p className="text-sm text-slate-600">
+        {locale.startsWith("pt") ? "Não há movimentações neste período." : "There are no entries for this period."}
+      </p> : <div className="h-56 min-w-0 sm:h-72">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data}>
+          <BarChart data={data} accessibilityLayer>
             <CartesianGrid
               strokeDasharray="3 3"
               vertical={false}
@@ -90,7 +93,10 @@ export function MonthlyOverviewChart({
             />
           </BarChart>
         </ResponsiveContainer>
-      </div>
+      </div>}
+      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        {data.map(({ name, amount }) => <li key={name}>{name} {formatCurrency(amount, locale, currency)}</li>)}
+      </ul>
     </section>
   );
 }

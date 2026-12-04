@@ -179,6 +179,7 @@ export function AccountsPage() {
           {t.accounts.newAccount}
         </button>
       </header>
+      {(createMutation.isSuccess || updateMutation.isSuccess || balanceMutation.isSuccess || deleteMutation.isSuccess) && <Alert variant="success">{language === "pt-BR" ? "Contas e saldos atualizados." : "Accounts and balances updated."}</Alert>}
 
       {(isFormOpen || bankForNewCard) && (
         <FormDialog
