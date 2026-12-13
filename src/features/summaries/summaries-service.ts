@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import { isDesktop, saveDesktopCsv } from "../../lib/platform/desktop";
 import { api } from "../../lib/api";
 import type { MonthlySummary, OverallBalance } from "./types";
@@ -40,8 +41,34 @@ export async function getCategoryTotals(month: number, year: number, type: 1 | 2
   return data;
 }
 
-export async function downloadTransactions(month: number, year: number) {
-  const { data } = await api.get<Blob>("/reports/transactions.csv", { params: { month, year }, responseType: "blob" });
+const exportsPath = "/reports/csv-exports";
+
+type CsvExport = { reportId: string; status: "pending" | "ready" | "failed" };
+
+export async function requestCsvExport(month: number, year: number): Promise<CsvExport | null> {
+  try {
+    const response = await api.post<CsvExport>(exportsPath, { month, year });
+    if (response.status !== 202 || typeof response.data.reportId !== "string") {
+      throw new Error("Unexpected CSV export response");
+    }
+    return response.data;
+  } catch (error) {
+    if (isAxiosError(error) && [404, 503].includes(error.response?.status ?? 0)) return null;
+    throw error;
+  }
+}
+
+export async function getCsvExport(reportId: string, signal: AbortSignal) {
+  const { data } = await api.get<CsvExport>(`${exportsPath}/${reportId}`, { signal });
+  return data;
+}
+
+export async function downloadTransactions(month: number, year: number, reportId?: string) {
+  const path = reportId ? `${exportsPath}/${reportId}/file` : "/reports/transactions.csv";
+  const { data } = await api.get<Blob>(path, {
+    responseType: "blob",
+    ...(reportId ? {} : { params: { month, year } }),
+  });
   if (isDesktop) {
     await saveDesktopCsv(data, year, month);
     return;

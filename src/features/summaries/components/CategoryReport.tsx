@@ -1,11 +1,11 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { Download } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Alert } from "../../../components/ui/Alert";
 import { formatCurrency } from "../../../lib/formatters";
-import { isNativeMobile } from "../../../lib/platform/desktop";
 import { useLanguage } from "../../../lib/i18n/useLanguage";
-import { getCategoryTotals, downloadTransactions } from "../summaries-service";
+import { getCategoryTotals } from "../summaries-service";
+
+import { CsvExportButton } from "./CsvExportButton";
 
 export function CategoryReport({ month, year }: { month: number; year: number }) {
   const { t, locale, currency } = useLanguage();
@@ -15,7 +15,6 @@ export function CategoryReport({ month, year }: { month: number; year: number })
     queryKey: ["category-totals", month, year, type],
     queryFn: () => getCategoryTotals(month, year, type),
   });
-  const download = useMutation({ mutationFn: () => downloadTransactions(month, year) });
   const maxTotal = Math.max(1, ...(totals.data ?? []).map((item) => item.total));
 
   return (
@@ -31,13 +30,9 @@ export function CategoryReport({ month, year }: { month: number; year: number })
               <option value={1}>{labels.income}</option>
             </select>
           </label>
-          {!isNativeMobile && <button type="button" onClick={() => download.mutate()} disabled={download.isPending}
-            className="inline-flex h-10 items-center gap-2 rounded-md border border-slate-300 px-3 text-sm font-medium disabled:opacity-50">
-            <Download className="h-4 w-4" /> {labels.export}
-          </button>}
+          <CsvExportButton key={`${year}-${month}`} month={month} year={year} />
         </div>
       </div>
-      {download.isError && <Alert variant="error">{labels.exportError}</Alert>}
       {totals.isPending && <p className="text-sm text-slate-500">{t.common.loading}</p>}
       {totals.isError && <Alert variant="error">{labels.loadError}</Alert>}
       {totals.data?.length === 0 && <p className="text-sm text-slate-500">{labels.empty}</p>}
