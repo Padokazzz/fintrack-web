@@ -227,7 +227,12 @@ das telas, que são compartilhadas com a versão web.
 ## Android e iOS
 
 O app mobile usa Tauri 2, as mesmas telas React e a mesma API do site.
-A exportação CSV está disponível no site e no desktop.
+A exportação CSV está disponível no site e no desktop. No resumo mensal, o app
+solicita a exportação assíncrona e baixa o arquivo quando o relatório fica pronto.
+Se a solicitação inicial retornar HTTP `404` ou `503`, o app usa a rota síncrona.
+No piloto, o frontend e a API são publicados juntos na imagem `fintrack-pilot`.
+Consulte o [guia de deploy da API](https://github.com/Padokazzz/FinTrack#empacotar-o-piloto-no-render)
+para incluir uma nova versão do frontend na imagem.
 
 Para configurar o ambiente, siga os [pré-requisitos do Tauri](https://v2.tauri.app/start/prerequisites/).
 O projeto Android usa SDK 36 e NDK. O iOS requer macOS, Xcode, CocoaPods e XcodeGen.
